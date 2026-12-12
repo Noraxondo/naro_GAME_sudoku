@@ -32,7 +32,7 @@ const groups = [
   ]},
   { g: 'G', name: '칸', items: [
     { id: 'G1', hex: '#FFFFFF', ref: 'B1', use: '보통 칸' },
-    { id: 'G2', hex: '#F9F8F7', ref: 'B2', use: '같은 행·열·박스 강조' },
+    { id: 'G2', hex: '#EFEFEE', ref: 'B3', use: '선택한 칸과 같은 행·열·박스 강조' },
     { id: 'G3', mix: ['#337EA9', 0.10], ref: 'N2 10%', use: '선택한 칸과 같은 숫자' },
     { id: 'G4', hex: '#E6E5E4', ref: 'B4', use: '선택한 칸' },
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
