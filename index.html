@@ -394,7 +394,7 @@ const togglePause=()=>{if(S.done)return;S.paused=!S.paused;render();persist()};
 
 board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
-$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(V.sel===b.dataset.d)openLv(V.sel);else{V.sel=b.dataset.d;renderCal()}});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;V.sel=b.dataset.d;renderCal()});
 $('hg').addEventListener('click',e=>{const c=e.target.closest('i[data-d]');if(!c)return;const d=parse(c.dataset.d);V.y=d.getFullYear();V.m=d.getMonth();V.sel=c.dataset.d;renderCal()});
 $('play').onclick=()=>{if(V.sel)openLv(V.sel)};
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openGame(V.date,+b.dataset.l)});
