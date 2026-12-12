@@ -89,7 +89,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <header>
   <h1>Naro 스도쿠</h1>
   <div class="stats">
-    <div class="tm"><button id="pause" title="일시정지 (P)" aria-label="일시정지"><svg viewBox="0 0 24 24"><path id="pIcon" d="M13,19V5h6V19H13ZM5,19V5h6V19H5Zm10-2h2V7H15V17ZM7,17H9V7H7V17ZM7,7V17V7Zm8,0V17V7Z"/></svg></button>시간<b id="time">00:00</b></div>
+    <div class="tm"><button id="pause" title="일시정지 (P)" aria-label="일시정지"><svg viewBox="0 0 24 24"><path id="pIcon" d="M7.5,5h2a1,1,0,0,1,1,1v12a1,1,0,0,1-1,1h-2a1,1,0,0,1-1-1V6a1,1,0,0,1,1-1Zm7,0h2a1,1,0,0,1,1,1v12a1,1,0,0,1-1,1h-2a1,1,0,0,1-1-1V6a1,1,0,0,1,1-1Z"/></svg></button>시간<b id="time">00:00</b></div>
     <div id="errBox">실수<b id="err">0</b></div>
   </div>
 </header>
@@ -217,7 +217,7 @@ function render(){
   if(S.done){veil.className='veil on';$('vTitle').textContent='완료';$('vText').textContent=`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent='다시 하기'}
   else if(S.paused){veil.className='veil on';$('vTitle').textContent='일시정지';$('vText').textContent='계속하려면 누르세요';$('vBtn').textContent='계속'}
   else veil.className='veil';
-  const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M8,19V5l11,7L8,19Zm2-7Zm0,3.35L15.25,12L10,8.65v6.7Z':'M13,19V5h6V19H13ZM5,19V5h6V19H5Zm10-2h2V7H15V17ZM7,17H9V7H7V17ZM7,7V17V7Zm8,0V17V7Z');
+  const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M8.5,5.6v12.8a1,1,0,0,0,1.52,.85l10.2-6.4a1,1,0,0,0,0-1.7L10.02,4.75A1,1,0,0,0,8.5,5.6Z':'M7.5,5h2a1,1,0,0,1,1,1v12a1,1,0,0,1-1,1h-2a1,1,0,0,1-1-1V6a1,1,0,0,1,1-1Zm7,0h2a1,1,0,0,1,1,1v12a1,1,0,0,1-1,1h-2a1,1,0,0,1-1-1V6a1,1,0,0,1,1-1Z');
 }
 
 function push(){S.undo.push([S.val.slice(),S.notes.slice()]);if(S.undo.length>200)S.undo.shift()}
