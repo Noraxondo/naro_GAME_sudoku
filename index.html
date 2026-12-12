@@ -97,7 +97,10 @@ h1{margin:0;font-size:22px;font-weight:700}
 .c{position:relative;display:grid;place-items:center;border-right:1px solid var(--l4);border-bottom:1px solid var(--l4);font-size:clamp(20px,5.8vw,30px);font-weight:500;color:var(--n2);cursor:pointer;outline:none}
 .c.auto{animation:auto .9s ease-out}
 @keyframes auto{0%{background:var(--g4)}}
-@media(prefers-reduced-motion:reduce){.c.auto{animation:none}}
+.c.pend{color:transparent!important}
+.c.wave{animation:wave .8s ease-out}
+@keyframes wave{25%{background:var(--g3)}}
+@media(prefers-reduced-motion:reduce){.c.auto,.c.wave{animation:none}}
 .c:nth-child(9n){border-right:0}.c:nth-child(n+73){border-bottom:0}
 .c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--l5)}
 .c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--l5)}
@@ -359,7 +362,7 @@ function render(){
   $('time').textContent=fmt(S.time);
   $('new').disabled=!started();
   const veil=$('veil');
-  if(S.done){veil.className='veil on';$('vTitle').textContent='완료';$('vText').textContent=`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent='달력으로'}
+  if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent='완료';$('vText').textContent=`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent='달력으로'}
   else if(S.paused){veil.className='veil on';$('vTitle').textContent='일시정지';$('vText').textContent='계속하려면 누르세요';$('vBtn').textContent='계속'}
   else veil.className='veil';
   const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M9.5,16.5l7-4.5l-7-4.5v9ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z':'M9,16h2V8H9v8Zm4,0h2V8H13v8Zm-1,6q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z');
@@ -379,8 +382,22 @@ function autofill(){
   return got;
 }
 function flash(list){for(const i of list){cells[i].classList.remove('auto');void cells[i].offsetWidth;cells[i].classList.add('auto')}}
+// 자동 채움을 한 칸씩 보여 주고, 다 풀었으면 판 전체에 물결을 지나가게 한 뒤 완료 화면을 띄운다
+let busy=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function reveal(got,done){
+  if(RM.matches){flash(got);if(done){busy=false;render()}return}
+  if(!got.length&&!done)return;
+  if(done)busy=true;got.forEach(i=>cells[i].classList.add('pend'));
+  const gap=got.length>12?110:170;
+  got.forEach((i,k)=>setTimeout(()=>{cells[i].classList.remove('pend');flash([i])},250+k*gap));
+  const end=250+got.length*gap;
+  if(!done)return;
+  setTimeout(()=>{for(let i=0;i<81;i++){const c=cells[i];setTimeout(()=>{c.classList.remove('wave','auto');void c.offsetWidth;c.classList.add('wave')},(row(i)+col(i))*45)}},end+200);
+  setTimeout(()=>{busy=false;render()},end+200+16*45+900);
+}
 function input(d){
-  const i=S.sel;if(i<0||S.done||S.paused||S.puzzle[i])return;
+  const i=S.sel;if(busy||i<0||S.done||S.paused||S.puzzle[i])return;
   if(S.noteMode){if(S.val[i])return;push();S.notes[i]^=1<<d}
   else{
     if(S.val[i]===d)return;
@@ -389,23 +406,23 @@ function input(d){
     if(d!==S.solution[i])S.errs++;
     else{PEERS[i].forEach(j=>S.notes[j]&=~(1<<d));got=autofill()}
     if(solved())win();
-    render();flash(got);persist();return;
+    if(S.done)busy=!RM.matches;render();reveal(got,S.done);persist();return;
   }
   render();persist();
 }
-function erase(){const i=S.sel;if(i<0||S.done||S.puzzle[i]||(!S.val[i]&&!S.notes[i]))return;push();S.val[i]=0;S.notes[i]=0;render();persist()}
-function undo(){if(!S.undo.length||S.done)return;[S.val,S.notes]=S.undo.pop();render();persist()}
+function erase(){const i=S.sel;if(busy||i<0||S.done||S.puzzle[i]||(!S.val[i]&&!S.notes[i]))return;push();S.val[i]=0;S.notes[i]=0;render();persist()}
+function undo(){if(busy||!S.undo.length||S.done)return;[S.val,S.notes]=S.undo.pop();render();persist()}
 function hint(){
-  if(!S.hints||S.done||S.paused)return;
+  if(busy||!S.hints||S.done||S.paused)return;
   let i=S.sel;
   if(i<0||S.val[i]===S.solution[i]){const left=[...Array(81).keys()].filter(k=>S.val[k]!==S.solution[k]);if(!left.length)return;i=left[Math.random()*left.length|0]}
   push();S.hints--;S.sel=i;place(i);const got=autofill();
   if(solved())win();
-  render();flash(got);persist();
+  if(S.done)busy=!RM.matches;render();reveal(got,S.done);persist();
 }
 function win(){S.done=true;plays[V.date]=(plays[V.date]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
-function select(i){S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
-const togglePause=()=>{if(S.done)return;S.paused=!S.paused;render();persist()};
+function select(i){if(busy)return;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
+const togglePause=()=>{if(busy||S.done)return;S.paused=!S.paused;render();persist()};
 
 board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
