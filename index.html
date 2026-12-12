@@ -283,6 +283,7 @@ function show(view){V.view=view;$('vCal').hidden=view!=='cal';$('vLv').hidden=vi
 function openCal(){S=null;show('cal');renderCal()}
 function openLv(date){V.date=date;V.sel=date;S=null;show('lv');renderLv()}
 function openGame(date,lv){
+  busy=false;PEND.clear();
   const g=games[keyOf(date,lv)];
   S=g?Object.assign({undo:[],noteMode:false},g):blank(date,lv);
   V.date=date;$('gTitle').textContent=`${parse(date).getMonth()+1}월 ${parse(date).getDate()}일 · ${LV[lv].t}`;
@@ -346,7 +347,7 @@ function render(){
   const v=S.val,sel=S.sel,sv=sel>=0?v[sel]:0;
   const counts=Array(10).fill(0);v.forEach(x=>x&&counts[x]++);
   for(let i=0;i<81;i++){
-    const c=cells[i],x=v[i],given=!!S.puzzle[i];
+    const c=cells[i],x=PEND.has(i)?0:v[i],given=!!S.puzzle[i];
     const bad=x&&(PEERS[i].some(j=>v[j]===x)||(!given&&x!==S.solution[i]));
     c.className='c'+(given?' g':'')+(i===sel?' sel':sel>=0&&PEERS[sel].includes(i)?' p':'')+(sv&&x===sv&&i!==sel?' s':'')+(bad?' x':'');
     if(x)c.textContent=x;
@@ -371,30 +372,36 @@ function render(){
 function push(){S.undo.push([S.val.slice(),S.notes.slice()]);if(S.undo.length>200)S.undo.shift()}
 const solved=()=>S.val.every((x,k)=>x===S.solution[k]);
 function place(i){const d=S.solution[i];S.val[i]=d;S.notes[i]=0;PEERS[i].forEach(j=>S.notes[j]&=~(1<<d))}
+// 같은 줄·열·박스에 빈칸이 하나만 남고 나머지 8칸이 모두 맞으면 자동으로 채운다
+// 한 번에 여러 칸이 생기면 박스 → 열 → 행 순서, 새로 채운 칸 때문에 또 생기면 다음 차례로 이어진다
+const UORD=[2,1,0].flatMap(t=>UNITS.filter((_,k)=>k%3===t));
 function autofill(){
-  const got=[];let more=true;
-  while(more){more=false;
-    for(const u of UNITS){
+  const got=[];
+  for(;;){
+    const wave=[];
+    for(const u of UORD){
       const left=u.filter(i=>S.val[i]!==S.solution[i]);
-      if(left.length===1&&!S.val[left[0]]){place(left[0]);got.push(left[0]);more=true}
+      if(left.length===1&&!S.val[left[0]]&&!wave.includes(left[0]))wave.push(left[0]);
     }
+    if(!wave.length)return got;
+    wave.forEach(i=>{place(i);got.push(i)});
   }
-  return got;
 }
 function flash(list){for(const i of list){cells[i].classList.remove('auto');void cells[i].offsetWidth;cells[i].classList.add('auto')}}
 // 자동 채움을 한 칸씩 보여 주고, 다 풀었으면 판 전체에 물결을 지나가게 한 뒤 완료 화면을 띄운다
 let busy=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const PEND=new Set();
 function reveal(got,done){
-  if(RM.matches){flash(got);if(done){busy=false;render()}return}
-  if(!got.length&&!done)return;
-  if(done)busy=true;got.forEach(i=>cells[i].classList.add('pend'));
-  const gap=got.length>12?110:170;
-  got.forEach((i,k)=>setTimeout(()=>{cells[i].classList.remove('pend');flash([i])},250+k*gap));
-  const end=250+got.length*gap;
-  if(!done)return;
-  setTimeout(()=>{for(let i=0;i<81;i++){const c=cells[i];setTimeout(()=>{c.classList.remove('wave','auto');void c.offsetWidth;c.classList.add('wave')},(row(i)+col(i))*45)}},end+200);
-  setTimeout(()=>{busy=false;render()},end+200+16*45+900);
+  if(RM.matches||(!got.length&&!done)){busy=false;flash(got);if(done)render();return}
+  const g0=S,ok=()=>S===g0&&V.view==='game';
+  busy=true;got.forEach(i=>PEND.add(i));render();
+  const first=450,gap=got.length>6?240:380;
+  got.forEach((i,k)=>setTimeout(()=>{if(!ok())return;PEND.delete(i);S.sel=i;render();flash([i])},first+k*gap));
+  const end=first+(got.length-1)*gap;
+  if(!done){setTimeout(()=>{if(ok()){busy=false;persist()}},end+300);return}
+  setTimeout(()=>{if(!ok())return;S.sel=-1;render();for(let i=0;i<81;i++){const c=cells[i];setTimeout(()=>{c.classList.remove('wave','auto');void c.offsetWidth;c.classList.add('wave')},(row(i)+col(i))*45)}},end+650);
+  setTimeout(()=>{if(ok()){busy=false;render()}},end+650+16*45+900);
 }
 function input(d){
   const i=S.sel;if(busy||i<0||S.done||S.paused||S.puzzle[i])return;
@@ -406,7 +413,7 @@ function input(d){
     if(d!==S.solution[i])S.errs++;
     else{PEERS[i].forEach(j=>S.notes[j]&=~(1<<d));got=autofill()}
     if(solved())win();
-    if(S.done)busy=!RM.matches;render();reveal(got,S.done);persist();return;
+    busy=!RM.matches&&!!(got.length||S.done);render();reveal(got,S.done);persist();return;
   }
   render();persist();
 }
@@ -418,7 +425,7 @@ function hint(){
   if(i<0||S.val[i]===S.solution[i]){const left=[...Array(81).keys()].filter(k=>S.val[k]!==S.solution[k]);if(!left.length)return;i=left[Math.random()*left.length|0]}
   push();S.hints--;S.sel=i;place(i);const got=autofill();
   if(solved())win();
-  if(S.done)busy=!RM.matches;render();reveal(got,S.done);persist();
+  busy=!RM.matches&&!!(got.length||S.done);render();reveal(got,S.done);persist();
 }
 function win(){S.done=true;plays[V.date]=(plays[V.date]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
 function select(i){if(busy)return;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
