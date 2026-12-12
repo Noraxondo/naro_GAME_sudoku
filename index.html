@@ -118,6 +118,7 @@ button.sec.freeb{display:block;width:100%;height:44px;margin-top:10px;border-rad
 .card{background:var(--b1);border-radius:14px;box-shadow:var(--shadow);padding:24px 28px;text-align:center;width:min(320px,86%)}
 .card h2{margin:0 0 4px;font-size:19px;font-weight:600}
 .card p{margin:0 0 18px;color:var(--t2);font-size:13px}
+#vText{white-space:pre-line;line-height:1.7}
 aside{display:grid;gap:16px;max-width:520px;width:100%;justify-self:center}
 button{font:inherit;color:var(--t1);background:none;border:0;cursor:pointer}
 button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(--f2)}
@@ -232,7 +233,9 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <script>
 {
 const LV=[{t:'쉬움',holes:38,hints:5},{t:'보통',holes:46,hints:3},{t:'어려움',holes:52,hints:3},{t:'전문가',holes:57,hints:2}];
-const GKEY='naro-sudoku-v2',LKEY='naro-sudoku-log';
+const GKEY='naro-sudoku-v2',LKEY='naro-sudoku-log',FKEY='naro-sudoku-free';
+// 자유 모드 난이도별 기록: n 완료 수, best 최고 기록(초), sum 시간 합
+let fstat={};try{fstat=JSON.parse(localStorage.getItem(FKEY))||{}}catch(e){}
 let plays={};try{plays=JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){}
 const WD=['일','월','화','수','목','금','토'];
 // 한국 공휴일 (대체공휴일 포함)
@@ -356,9 +359,11 @@ function renderHeat(){
 function renderLv(){
   const D=V.free?FREE:V.date;
   $('lvTitle').textContent=V.free?'자유 모드':dayLabel(V.date);
-  $('lvSub').textContent=V.free?'난이도를 고르면 새 문제가 나옵니다':'난이도를 선택하세요';
+  const tot=LV.reduce((a,_,i)=>a+(fstat[i]?.n||0),0);
+  $('lvSub').textContent=V.free?(tot?`지금까지 ${tot}문제를 풀었어요 · 고르면 새 문제가 나옵니다`:'난이도를 고르면 새 문제가 나옵니다'):'난이도를 선택하세요';
   $('lvl').innerHTML=LV.map((l,i)=>{const g=games[keyOf(D,i)];let st=status(D,i);if(V.free&&st===2)st=0;
-    const txt=st===2?`완료 · ${fmt(g.time)}`:st===1?`진행 중 · ${fmt(g.time)}`:'';
+    const f=V.free&&fstat[i];
+    const txt=st===2?`완료 · ${fmt(g.time)}`:st===1?`진행 중 · ${fmt(g.time)}`:f?`${f.n}회 · 최고 ${fmt(f.best)}`:'';
     return `<button data-l="${i}">${l.t}<small class="${st===2?'ok':''}">${txt}<svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></small></button>`}).join('');
 }
 
@@ -383,7 +388,7 @@ function render(){
   $('new').disabled=!started();
   const veil=$('veil');
   $('vHome').hidden=!(S.done&&!busy&&S.date===FREE);
-  if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent='완료';$('vText').textContent=`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent=S.date===FREE?'새 문제':'달력으로'}
+  if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent=S.newBest?'새 최고 기록':'완료';$('vText').textContent=S.date===FREE&&fstat[S.lv]?`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회\n${fstat[S.lv].n}번째 완료 · 최고 ${fmt(fstat[S.lv].best)} · 평균 ${fmt(Math.round(fstat[S.lv].sum/fstat[S.lv].n))}`:`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent=S.date===FREE?'새 문제':'달력으로'}
   else if(S.paused){veil.className='veil on';$('vTitle').textContent='일시정지';$('vText').textContent='계속하려면 누르세요';$('vBtn').textContent='계속'}
   else veil.className='veil';
   const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M9.5,16.5l7-4.5l-7-4.5v9ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z':'M9,16h2V8H9v8Zm4,0h2V8H13v8Zm-1,6q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z');
@@ -425,7 +430,8 @@ function hint(){
   if(solved()){win();busy=!RM.matches}
   render();if(S.done)finish();persist();
 }
-function win(){S.done=true;const d=S.date===FREE?today():S.date;plays[d]=(plays[d]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
+function win(){S.done=true;
+  if(S.date===FREE){const f=fstat[S.lv]||(fstat[S.lv]={n:0,best:0,sum:0});S.newBest=f.n>0&&S.time<f.best;f.n++;f.sum+=S.time;if(!f.best||S.time<f.best)f.best=S.time;try{localStorage.setItem(FKEY,JSON.stringify(fstat))}catch(e){}}const d=S.date===FREE?today():S.date;plays[d]=(plays[d]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
 function select(i){if(busy)return;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
 const togglePause=()=>{if(busy||S.done)return;S.paused=!S.paused;render();persist()};
 
