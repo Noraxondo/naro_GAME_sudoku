@@ -67,6 +67,7 @@ h1{margin:0;font-size:22px;font-weight:700}
 .play{display:block;width:100%;height:52px;margin-top:20px;border-radius:26px;background:var(--y1);color:var(--t1);font-size:17px;font-weight:600}
 .play:hover{background:var(--y3)}
 .play:disabled{background:var(--b4);color:var(--t3);cursor:default}
+.pn{margin:10px 0 0;text-align:center;font-size:13px;color:var(--t2);min-height:20px}
 .sub{margin:0 0 16px;color:var(--t2);font-size:13px}
 .lvl{display:grid;gap:8px}
 .lvl button{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 10px 0 16px;border:1px solid var(--l1);border-radius:12px;background:var(--k3);box-shadow:0 1px 2px #0f0f0f14;font-size:15px;font-weight:600;text-align:left}
@@ -151,6 +152,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
 <div class="days" id="days"></div>
 <button class="play" id="play">플레이</button>
+<p class="pn" id="pn"></p>
 </section>
 
 <section class="page" id="vLv" hidden>
@@ -298,7 +300,12 @@ function renderCal(){
   $('days').innerHTML=h;
   $('cnt').textContent=`${done}/${n}`;
   renderHeat();
-  $('play').disabled=!V.sel||V.sel>t;
+  // 지난 날짜는 오늘을 완료한 뒤에만 새로 시작할 수 있다 (이미 시작했거나 완료한 날은 그대로 열림)
+  const todayOk=LV.some((_,i)=>status(t,i)===2),started=V.sel&&LV.some((_,i)=>status(V.sel,i)>0);
+  const locked=V.sel&&V.sel<t&&!todayOk&&!started;
+  $('play').disabled=!V.sel||V.sel>t||locked;
+  $('play').textContent=V.sel&&V.sel<t&&!started?'보충하기':'플레이';
+  $('pn').textContent=locked?'오늘 스도쿠를 먼저 완료하면 지난 날짜를 보충할 수 있어요':'';
 }
 function renderHeat(){
   const y=V.y,t=today(),jan1=new Date(y,0,1),start=new Date(y,0,1-jan1.getDay()),end=new Date(y,11,31);
@@ -396,7 +403,7 @@ board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.pause
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;V.sel=b.dataset.d;renderCal()});
 $('hg').addEventListener('click',e=>{const c=e.target.closest('i[data-d]');if(!c)return;const d=parse(c.dataset.d);V.y=d.getFullYear();V.m=d.getMonth();V.sel=c.dataset.d;renderCal()});
-$('play').onclick=()=>{if(V.sel)openLv(V.sel)};
+$('play').onclick=()=>{if(!$('play').disabled&&V.sel)openLv(V.sel)};
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openGame(V.date,+b.dataset.l)});
 $('mPrev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
 $('mNext').onclick=()=>{V.m++;if(V.m>11){V.m=0;V.y++}renderCal()};
