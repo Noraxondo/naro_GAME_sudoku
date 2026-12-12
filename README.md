@@ -12,4 +12,4 @@
 ## 디자인
 - 색상표: `design/colors.md`(표), `design/colors.html`(색 견본)
 - 색을 바꿀 때: `tools/colors_gen.js` 의 데이터를 고침 → `node tools/colors_gen.js` 실행 → 색상표 두 개와 `index.html` 의 CSS 변수가 함께 갱신됨
-- 아이콘: Phosphor Icons (Regular, MIT)
+- 아이콘: Google Material Symbols (Outlined, weight 400, Apache 2.0)
