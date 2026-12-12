@@ -26,15 +26,15 @@ const groups = [
   ]},
   { g: 'N', name: '숫자', items: [
     { id: 'N1', hex: '#2C2C2B', ref: 'T1', use: '문제에 주어진 숫자' },
-    { id: 'N2', hex: '#337EA9', use: '직접 채운 숫자' },
+    { id: 'N2', hex: '#787774', use: '직접 채운 숫자 (회색, N1 보다 연하게)' },
     { id: 'N3', hex: '#FF4C4B', ref: 'R1', use: '틀린 숫자' },
     { id: 'N4', hex: '#A19E99', ref: 'T2', use: '메모 작은 숫자' },
   ]},
   { g: 'G', name: '칸', items: [
     { id: 'G1', hex: '#FFFFFF', ref: 'B1', use: '보통 칸' },
     { id: 'G2', hex: '#EFEFEE', ref: 'B3', use: '선택한 칸과 같은 행·열·박스 강조' },
-    { id: 'G3', mix: ['#337EA9', 0.10], ref: 'N2 10%', use: '선택한 칸과 같은 숫자' },
-    { id: 'G4', hex: '#D9D8D5', use: '선택한 칸 (G2 보다 한 단계 진하게)' },
+    { id: 'G3', hex: '#E3E2DF', use: '선택한 칸과 같은 숫자 (G2 보다 진하게)' },
+    { id: 'G4', hex: '#D5D4D0', use: '선택한 칸 (가장 진하게)' },
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
   ]},
   { g: 'L', name: '선', items: [
