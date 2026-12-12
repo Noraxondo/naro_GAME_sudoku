@@ -485,12 +485,14 @@ function hint(){
   if(!h){for(const k of left){h=why(k);if(h)break}}
   if(!h){const k=cur?S.sel:left[0],d=S.solution[k];h={i:k,unit:[k],lit:[],from:[],title:'정답 공개',steps:['기본 규칙만으로는 설명하기 어려운 단계예요. '+ANS(d)]}}
   else h.steps=[pre+h.s1,h.s2,ANS(h.d)];
-  // 누르는 순간 힌트 1회를 쓰고 정답을 넣는다. 카드는 그 이유를 단계별로 보여 준다
-  push();S.hints--;S.sel=h.i;place(h.i);
-  if(solved()){win();busy=!RM.matches;render();finish();persist();return}
-  S.hl={i:h.i,unit:h.unit,lit:h.lit,from:h.from,title:h.title,steps:h.steps,step:0};render();persist();
+  // 누르는 순간 힌트 1회를 쓴다. 이유를 단계별로 보여 주고, 마지막 단계에서 정답을 알려 주며 칸에 넣는다
+  S.hints--;S.sel=h.i;S.hl={i:h.i,unit:h.unit,lit:h.lit,from:h.from,title:h.title,steps:h.steps,step:-1};persist();tipGo(1);
 }
-function tipGo(k){const H=S.hl;if(!H)return;const n=H.step+k;if(n<0)return;if(n>=H.steps.length){closeTip();return}H.step=n;render()}
+function tipGo(k){const H=S.hl;if(!H)return;const n=H.step+k,last=H.steps.length-1;if(n<0)return;if(n>last){closeTip();return}
+  H.step=n;
+  if(n===last&&!H.filled){push();S.hl=H;H.filled=true;place(H.i);
+    if(solved()){S.hl=null;win();busy=!RM.matches;render();finish();persist();return}persist()}
+  render()}
 function closeTip(){if(!S.hl)return;S.hl=null;render();if(S.sel>=0)cells[S.sel].focus({preventScroll:true})}
 // 강조할 줄(행·열·박스)에 테두리를 그린다
 function frame(H){const f=$('frame');if(!H||S.paused||H.step<1&&H.steps.length>1){f.hidden=true;return}
