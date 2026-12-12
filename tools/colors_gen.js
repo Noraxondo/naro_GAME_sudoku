@@ -34,7 +34,7 @@ const groups = [
     { id: 'G1', hex: '#FFFFFF', ref: 'B1', use: '보통 칸' },
     { id: 'G2', hex: '#EFEFEE', ref: 'B3', use: '선택한 칸과 같은 행·열·박스 강조' },
     { id: 'G3', mix: ['#337EA9', 0.10], ref: 'N2 10%', use: '선택한 칸과 같은 숫자' },
-    { id: 'G4', hex: '#E6E5E4', ref: 'B4', use: '선택한 칸' },
+    { id: 'G4', hex: '#D9D8D5', use: '선택한 칸 (G2 보다 한 단계 진하게)' },
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
   ]},
   { g: 'L', name: '선', items: [
