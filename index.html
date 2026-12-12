@@ -188,7 +188,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 
 <main id="vGame" hidden>
 <header>
-  <div class="ttl"><button class="ib" id="gBack" aria-label="난이도 선택으로"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><h1 id="gTitle"></h1></div>
+  <div class="ttl"><button class="ib" id="gBack" aria-label="홈으로"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><h1 id="gTitle"></h1></div>
   <div class="stats">
     <div class="tm"><button id="pause" title="일시정지 (P)" aria-label="일시정지"><svg viewBox="0 0 24 24"><path id="pIcon" d="M9,16h2V8H9v8Zm4,0h2V8H13v8Zm-1,6q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z"/></svg></button>시간<b id="time">00:00</b></div>
     <div id="errBox">실수<b id="err">0</b></div>
@@ -446,7 +446,7 @@ $('mPrev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
 $('mNext').onclick=()=>{V.m++;if(V.m>11){V.m=0;V.y++}renderCal()};
 $('lvBack').onclick=openCal;
 $('vLv').addEventListener('click',e=>{if(e.target.id==='vLv')openCal()});
-$('gBack').onclick=()=>{persist();$('toast').classList.remove('on');prev=null;if(S.date===FREE)openFree();else openLv(V.date)};
+$('gBack').onclick=()=>{if(!S.done)S.paused=true;persist();$('toast').classList.remove('on');prev=null;V.free=false;openCal()};
 $('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;$('pause').onclick=togglePause;
 $('note').onclick=()=>{S.noteMode=!S.noteMode;render();persist()};
 $('new').onclick=askNew;
