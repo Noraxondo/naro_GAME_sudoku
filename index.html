@@ -41,8 +41,8 @@ h1{margin:0;font-size:22px;font-weight:700}
 .hg i[data-v="1"]{background:var(--h1)}.hg i[data-v="2"]{background:var(--h2)}.hg i[data-v="3"]{background:var(--h3)}.hg i[data-v="4"]{background:var(--h4)}
 .hg i.t{box-shadow:0 0 0 1.5px var(--l5)}
 .lg{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;color:var(--t2)}
+.lg em{display:flex;align-items:center;gap:3px;font-style:normal;margin-left:6px}
 .lg i{width:11px;height:11px;border-radius:3px}
-.lg span{margin:0 4px}
 .mon{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
 .mon div{display:flex;align-items:center;gap:2px}
 .mon h2{margin:0 6px 0 0;font-size:19px;font-weight:600}
@@ -142,7 +142,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <div class="hm">
   <h3 id="hmTitle"></h3>
   <div class="hs" id="hs"><div class="hg" id="hg" aria-label="날짜별 완료 기록"></div></div>
-  <div class="lg"><span>적음</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><span>많음</span></div>
+  <div class="lg"><em><i style="background:var(--h0)"></i>0회</em><em><i style="background:var(--h1)"></i>1회</em><em><i style="background:var(--h2)"></i>2회</em><em><i style="background:var(--h3)"></i>3회</em><em><i style="background:var(--h4)"></i>4회</em></div>
 </div>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
@@ -310,7 +310,7 @@ function renderHeat(){
     if(s>t){h+='<i class="f"></i>';continue}
     const v=LV.filter((_,i)=>status(s,i)===2).length;if(v)days++;
     if(s===t)cur=col;
-    h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getMonth()+1}월 ${d.getDate()}일 · ${v}개 완료"></i>`;
+    h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getMonth()+1}월 ${d.getDate()}일 · ${v}회"></i>`;
   }
   $('hg').innerHTML=h;
   $('hmTitle').innerHTML=`${y}년 기록<span><b>${days}</b>일 완료</span>`;
