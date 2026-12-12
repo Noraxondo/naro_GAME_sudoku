@@ -141,6 +141,10 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 .dlg.on{display:grid}
 .dlg .card{width:min(400px,100%);text-align:left}
 .dlg .row{display:flex;justify-content:flex-end;gap:8px}
+.lvh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px -8px 0 0}
+.lvh h2{margin:0}
+.lvd .sub{margin:4px 0 16px}
+.lvd .ib svg{width:20px;height:20px;fill:var(--i1)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:none;align-items:center;gap:14px;background:var(--b1);border-radius:10px;box-shadow:var(--shadow);padding:8px 8px 8px 16px;font-size:13px;z-index:6}
 .toast.on{display:flex}
 .toast button{height:30px;padding:0 12px;border-radius:8px;font-weight:600;font-size:13px}
@@ -169,11 +173,13 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <p class="pn" id="pn"></p>
 </section>
 
-<section class="page" id="vLv" hidden>
-<header><div class="ttl"><button class="ib" id="lvBack" aria-label="달력으로"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><h1 id="lvTitle"></h1></div></header>
-<p class="sub">난이도를 선택하세요</p>
-<div class="lvl" id="lvl"></div>
-</section>
+<div class="dlg lvd" id="vLv" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+  <div class="card">
+    <div class="lvh"><h2 id="lvTitle"></h2><button class="ib" id="lvBack" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4Z"/></svg></button></div>
+    <p class="sub">난이도를 선택하세요</p>
+    <div class="lvl" id="lvl"></div>
+  </div>
+</div>
 
 <main id="vGame" hidden>
 <header>
@@ -282,9 +288,9 @@ function blank(date,lv){
   const key=keyOf(date,lv);const {puzzle,solution}=generate(LV[lv].holes,key);
   return {key,date,lv,puzzle,solution,val:puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[lv].hints,undo:[],done:false,paused:false,noteMode:false};
 }
-function show(view){V.view=view;$('vCal').hidden=view!=='cal';$('vLv').hidden=view!=='lv';$('vGame').hidden=view!=='game';window.scrollTo(0,0)}
+function show(view){const was=V.view;V.view=view;$('vCal').hidden=view!=='cal'&&view!=='lv';$('vLv').classList.toggle('on',view==='lv');$('vGame').hidden=view!=='game';if(view==='game'||was==='game')window.scrollTo(0,0)}
 function openCal(){S=null;show('cal');renderCal()}
-function openLv(date){V.date=date;V.sel=date;S=null;show('lv');renderLv()}
+function openLv(date){V.date=date;V.sel=date;S=null;renderCal();show('lv');renderLv();setTimeout(()=>$('lvl').querySelector('button')?.focus(),0)}
 function openGame(date,lv){
   busy=false;
   const g=games[keyOf(date,lv)];
@@ -421,6 +427,7 @@ $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)op
 $('mPrev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
 $('mNext').onclick=()=>{V.m++;if(V.m>11){V.m=0;V.y++}renderCal()};
 $('lvBack').onclick=openCal;
+$('vLv').addEventListener('click',e=>{if(e.target.id==='vLv')openCal()});
 $('gBack').onclick=()=>{persist();$('toast').classList.remove('on');prev=null;openLv(V.date)};
 $('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;$('pause').onclick=togglePause;
 $('note').onclick=()=>{S.noteMode=!S.noteMode;render();persist()};
