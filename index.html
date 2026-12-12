@@ -77,7 +77,9 @@ h1{margin:0;font-size:22px;font-weight:700}
 .play{display:block;width:100%;height:52px;margin-top:20px;border-radius:26px;background:var(--y1);color:var(--t1);font-size:17px;font-weight:600}
 .play:hover{background:var(--y3)}
 .play:disabled{background:var(--b4);color:var(--t3);cursor:default}
+button.sec.freeb{display:block;width:100%;height:44px;margin-top:10px;border-radius:22px;font-size:15px;font-weight:600;color:var(--t1)}
 .pn{margin:10px 0 0;text-align:center;font-size:13px;color:var(--t2);min-height:20px}
+.pn:empty{display:none}
 .sub{margin:0 0 16px;color:var(--t2);font-size:13px}
 .lvl{display:grid;gap:8px}
 .lvl button{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 10px 0 16px;border:1px solid var(--l1);border-radius:12px;background:var(--k3);box-shadow:0 1px 2px #0f0f0f14;font-size:15px;font-weight:600;text-align:left}
@@ -171,12 +173,13 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <div class="days" id="days"></div>
 <button class="play" id="play">플레이</button>
 <p class="pn" id="pn"></p>
+<button class="sec freeb" id="free">자유 모드</button>
 </section>
 
 <div class="dlg lvd" id="vLv" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
   <div class="card">
     <div class="lvh"><h2 id="lvTitle"></h2><button class="ib" id="lvBack" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4Z"/></svg></button></div>
-    <p class="sub">난이도를 선택하세요</p>
+    <p class="sub" id="lvSub">난이도를 선택하세요</p>
     <div class="lvl" id="lvl"></div>
   </div>
 </div>
@@ -284,18 +287,22 @@ const keyOf=(date,lv)=>date+'|'+lv;
 const FLAME='<svg viewBox="34 26 182 198" aria-hidden="true"><use href="#flame" width="250" height="250"/></svg>';
 function persist(){if(!S)return;const {undo,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
 const started=()=>S&&!S.done&&S.val.some((x,i)=>x&&!S.puzzle[i]);
+// 자유 모드는 날짜 대신 'free' 를 쓰고, 매번 새 시드로 새 문제를 만든다
+const FREE='free';
 function blank(date,lv){
-  const key=keyOf(date,lv);const {puzzle,solution}=generate(LV[lv].holes,key);
+  const key=keyOf(date,lv);const {puzzle,solution}=generate(LV[lv].holes,date===FREE?key+'|'+Date.now()+'|'+Math.random():key);
   return {key,date,lv,puzzle,solution,val:puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[lv].hints,undo:[],done:false,paused:false,noteMode:false};
 }
 function show(view){const was=V.view;V.view=view;$('vCal').hidden=view!=='cal'&&view!=='lv';$('vLv').classList.toggle('on',view==='lv');$('vGame').hidden=view!=='game';if(view==='game'||was==='game')window.scrollTo(0,0)}
 function openCal(){S=null;show('cal');renderCal()}
-function openLv(date){V.date=date;V.sel=date;S=null;renderCal();show('lv');renderLv();setTimeout(()=>$('lvl').querySelector('button')?.focus(),0)}
+function openFree(){V.free=true;S=null;renderCal();show('lv');renderLv();setTimeout(()=>$('lvl').querySelector('button')?.focus(),0)}
+function openLv(date){V.free=false;V.date=date;V.sel=date;S=null;renderCal();show('lv');renderLv();setTimeout(()=>$('lvl').querySelector('button')?.focus(),0)}
 function openGame(date,lv){
   busy=false;
   const g=games[keyOf(date,lv)];
-  S=g?Object.assign({undo:[],noteMode:false},g):blank(date,lv);
-  V.date=date;$('gTitle').textContent=`${parse(date).getMonth()+1}월 ${parse(date).getDate()}일 · ${LV[lv].t}`;
+  S=g&&!(date===FREE&&g.done)?Object.assign({undo:[],noteMode:false},g):blank(date,lv);
+  if(date===FREE)$('gTitle').textContent=`자유 모드 · ${LV[lv].t}`;
+  else{V.date=date;$('gTitle').textContent=`${parse(date).getMonth()+1}월 ${parse(date).getDate()}일 · ${LV[lv].t}`}
   show('game');render();persist();
 }
 function askNew(){
@@ -304,7 +311,7 @@ function askNew(){
 }
 function closeDlg(){$('dlg').classList.remove('on')}
 function confirmNew(){
-  closeDlg();prev=JSON.parse(JSON.stringify(S));S=blank(S.date,S.lv);render();persist();
+  closeDlg();prev=JSON.parse(JSON.stringify(S));S=Object.assign(S,{val:S.puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[S.lv].hints,undo:[],done:false,paused:false});render();persist();
   $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');prev=null},6000);
 }
 function status(date,lv){const g=games[keyOf(date,lv)];if(!g)return 0;if(g.done)return 2;return g.val.some((x,i)=>x&&!g.puzzle[i])||g.time>0?1:0}
@@ -346,8 +353,10 @@ function renderHeat(){
   const hs=$('hs');requestAnimationFrame(()=>{hs.scrollLeft=cur!=null?Math.max(0,cur*16-hs.clientWidth+48):hs.scrollWidth});
 }
 function renderLv(){
-  $('lvTitle').textContent=dayLabel(V.date);
-  $('lvl').innerHTML=LV.map((l,i)=>{const g=games[keyOf(V.date,i)],st=status(V.date,i);
+  const D=V.free?FREE:V.date;
+  $('lvTitle').textContent=V.free?'자유 모드':dayLabel(V.date);
+  $('lvSub').textContent=V.free?'난이도를 고르면 새 문제가 나옵니다':'난이도를 선택하세요';
+  $('lvl').innerHTML=LV.map((l,i)=>{const g=games[keyOf(D,i)];let st=status(D,i);if(V.free&&st===2)st=0;
     const txt=st===2?`완료 · ${fmt(g.time)}`:st===1?`진행 중 · ${fmt(g.time)}`:'';
     return `<button data-l="${i}">${l.t}<small class="${st===2?'ok':''}">${txt}<svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></small></button>`}).join('');
 }
@@ -372,7 +381,7 @@ function render(){
   $('time').textContent=fmt(S.time);
   $('new').disabled=!started();
   const veil=$('veil');
-  if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent='완료';$('vText').textContent=`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent='달력으로'}
+  if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent='완료';$('vText').textContent=`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent=S.date===FREE?'새 문제':'달력으로'}
   else if(S.paused){veil.className='veil on';$('vTitle').textContent='일시정지';$('vText').textContent='계속하려면 누르세요';$('vBtn').textContent='계속'}
   else veil.className='veil';
   const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M9.5,16.5l7-4.5l-7-4.5v9ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z':'M9,16h2V8H9v8Zm4,0h2V8H13v8Zm-1,6q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z');
@@ -414,7 +423,7 @@ function hint(){
   if(solved()){win();busy=!RM.matches}
   render();if(S.done)finish();persist();
 }
-function win(){S.done=true;plays[V.date]=(plays[V.date]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
+function win(){S.done=true;const d=S.date===FREE?today():S.date;plays[d]=(plays[d]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
 function select(i){if(busy)return;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
 const togglePause=()=>{if(busy||S.done)return;S.paused=!S.paused;render();persist()};
 
@@ -422,17 +431,18 @@ board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.pause
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;V.sel=b.dataset.d;renderCal()});
 $('hg').addEventListener('click',e=>{const c=e.target.closest('i[data-d]');if(!c)return;const d=parse(c.dataset.d);V.y=d.getFullYear();V.m=d.getMonth();V.sel=c.dataset.d;renderCal()});
+$('free').onclick=openFree;
 $('play').onclick=()=>{if(!$('play').disabled&&V.sel)openLv(V.sel)};
-$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openGame(V.date,+b.dataset.l)});
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openGame(V.free?FREE:V.date,+b.dataset.l)});
 $('mPrev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
 $('mNext').onclick=()=>{V.m++;if(V.m>11){V.m=0;V.y++}renderCal()};
 $('lvBack').onclick=openCal;
 $('vLv').addEventListener('click',e=>{if(e.target.id==='vLv')openCal()});
-$('gBack').onclick=()=>{persist();$('toast').classList.remove('on');prev=null;openLv(V.date)};
+$('gBack').onclick=()=>{persist();$('toast').classList.remove('on');prev=null;if(S.date===FREE)openFree();else openLv(V.date)};
 $('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;$('pause').onclick=togglePause;
 $('note').onclick=()=>{S.noteMode=!S.noteMode;render();persist()};
 $('new').onclick=askNew;
-$('vBtn').onclick=()=>{if(S.done)openCal();else togglePause()};
+$('vBtn').onclick=()=>{if(S.done){if(S.date===FREE)openGame(FREE,S.lv);else openCal()}else togglePause()};
 $('dNo').onclick=closeDlg;$('dYes').onclick=confirmNew;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('tUndo').onclick=()=>{if(prev){S=prev;prev=null;render();persist()}$('toast').classList.remove('on')};
@@ -462,6 +472,7 @@ function start(data){
   const now=new Date();V.y=now.getFullYear();V.m=now.getMonth();V.sel=today();
   const v=data&&data.V;
   if(v&&v.view==='game'&&data.cur){V.y=v.y;V.m=v.m;openGame(data.cur.date,data.cur.lv)}
+  else if(v&&v.view==='lv'&&v.free){V.y=v.y;V.m=v.m;openFree()}
   else if(v&&v.view==='lv'&&v.date){V.y=v.y;V.m=v.m;openLv(v.date)}
   else openCal();
 }
