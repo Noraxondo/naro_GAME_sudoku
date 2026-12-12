@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="claude:search" content="날짜별로 매일 새 문제가 나오는 스도쿠 게임. 첫 화면의 월 달력에서 날짜를 고르고, 쉬움·보통·어려움·전문가 중 난이도를 고른 뒤 9×9 판을 푼다. 완료한 날은 달력에 별 동전으로, 위쪽 연간 기록에 노란 칸으로 표시된다. 오늘을 완료하면 지난 날짜를 보충할 수 있다. 메모, 되돌리기, 힌트, 오류 표시, 타이머를 지원한다. 흰 바탕에 따뜻한 회색 선, 선택한 줄을 노랗게 강조하는 깔끔한 디자인. Sudoku puzzle, number place.">
 <style>
-/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y3:#E0AF00;--y4:#F69600;--y5:#F5AD02;--y6:#F1C600;--y7:#F3DD73;--h0:#EFEFEE;--h1:#FBF1CC;--h2:#F8E499;--h3:#F4D666;--h4:#F1C933;--h5:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
+/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y3:#E0AF00;--y4:#F69600;--y5:#F5AD02;--y6:#F1C600;--y7:#F3DD73;--h0:#EFEFEE;--h1:#FBF1CC;--h2:#F8E499;--h3:#F4D666;--h4:#F1C933;--h5:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--r5:#FF3939;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-6SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -70,9 +70,9 @@ h1{margin:0;font-size:22px;font-weight:700}
 .days .ip b{box-shadow:inset 0 0 0 2px var(--y1)}
 .days .ok b{background:none!important}
 .days .ok b svg{transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
-.days .sel.ok b svg{--fs:var(--r4);transform:scale(1.15)}
+.days .sel.ok b svg{--fs:var(--r5);transform:scale(1.15)}
 @media(prefers-reduced-motion:reduce){.days .ok b svg{transition:none}}
-.days .ok b svg{width:43px;height:48.5px;display:block;overflow:visible}
+.days .ok b svg{width:45.5px;height:49.5px;display:block;overflow:visible}
 .days .sel b{background:var(--b4)}
 .play{display:block;width:100%;height:52px;margin-top:20px;border-radius:26px;background:var(--y1);color:var(--t1);font-size:17px;font-weight:600}
 .play:hover{background:var(--y3)}
@@ -149,8 +149,8 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="flameG" x1="113.5" y1="10.25" x2="113.5" y2="219" gradientUnits="userSpaceOnUse"><stop style="stop-color:var(--y4)"/><stop offset=".52" style="stop-color:var(--y5)"/><stop offset="1" style="stop-color:var(--y6)"/></linearGradient>
-<symbol id="flame" viewBox="0 0 216 258" overflow="visible"><path transform="translate(113.5 114) scale(1.12) translate(-113.5 -114)" style="fill:none;stroke:var(--fs,none);stroke-width:7px;stroke-linejoin:round" d="M25 51C25 38 35 33 46 38L69 49L102 15C108 9 120 8 126 16L175 73C193 93 202 111 202 133C202 181 164 219 114 219C65 219 25 181 25 134V51Z"/><path fill="url(#flameG)" d="M25 51C25 38 35 33 46 38L69 49L102 15C108 9 120 8 126 16L175 73C193 93 202 111 202 133C202 181 164 219 114 219C65 219 25 181 25 134V51Z"/><path style="fill:var(--y7)" d="M110 99C112 96 116 96 119 99L139 118C148 127 152 136 152 145C152 166 136 183 114 183C93 183 77 166 77 145C77 135 82 125 90 117L110 99Z"/></symbol>
+<linearGradient id="flameG" x1="125" y1="47" x2="125" y2="203" gradientUnits="userSpaceOnUse"><stop style="stop-color:var(--y4)"/><stop offset=".52" style="stop-color:var(--y5)"/><stop offset="1" style="stop-color:var(--y6)"/></linearGradient>
+<symbol id="flame" viewBox="0 0 250 250"><path style="fill:var(--fs,none)" d="M43 77.4531C43 68.4637 46.6757 58.9757 55.707 53.7207C63.7854 49.0204 72.7675 49.7163 79.8994 52.5801L80.583 52.8643L80.6553 52.8955L81.1973 53.1338L81.2539 53.1582L81.3105 53.1846L81.4639 53.2549L81.5449 53.2939L81.6152 53.3281L88.3369 56.5498L104.932 39.418L104.955 39.3926L105.038 39.3076L105.068 39.2773L105.098 39.2471C110.615 33.718 118.18 31 125.373 31C132.635 31.0001 140.871 33.832 146.633 41.0752L182.961 83.4199C197.585 99.7598 206.711 116.531 206.993 137.717L207 138.731C207 183.651 171.283 219 125.373 219C80.7008 219 43.0003 184.129 43 139.479V77.4531ZM125.059 47.0039C128.518 46.92 132.015 48.2143 134.322 51.2969L170.864 93.8936C184.288 108.84 191 122.291 191 138.731L190.995 139.571C190.557 175.044 162.37 203 125.373 203C125.087 203 124.802 202.999 124.518 202.995C88.6508 202.56 59.4632 174.771 59.0059 140.301L59 139.479V77.4531C59 67.7382 66.4578 64.0008 74.6611 67.7373L91.8135 75.958L116.424 50.5498C118.521 48.448 121.602 47.1676 124.744 47.0156C124.849 47.0106 124.954 47.0064 125.059 47.0039ZM51 139.479C51.0003 179.361 84.76 211 125.373 211C166.974 211 199 179.125 199 138.731C199 119.671 191.046 104.42 176.903 88.6465L140.51 46.2246C136.514 41.0845 130.7 39 125.373 39C124.878 39 124.382 39.0175 123.886 39.0527C120.907 39.2645 117.922 40.1092 115.247 41.5615C114.801 41.8036 114.364 42.0622 113.937 42.3379C113.794 42.4298 113.653 42.5235 113.513 42.6191C112.532 43.2883 111.609 44.0489 110.761 44.8984L110.678 44.9834L90.0752 66.2539L78.1182 60.5234L78.0479 60.4893L77.9775 60.457L77.4355 60.2188C71.8145 57.8129 65.2913 57.4002 59.7305 60.6357C59.5448 60.7438 59.3621 60.855 59.1826 60.9688C57.0262 62.3349 55.3132 64.1057 54.0234 66.1533C53.8085 66.4946 53.6046 66.8432 53.4131 67.1992C53.2216 67.5552 53.0423 67.9185 52.874 68.2881C52.4531 69.2124 52.1048 70.1775 51.8271 71.1738C51.7161 71.5724 51.6158 71.9758 51.5273 72.3838C51.1735 74.0153 51 75.7177 51 77.4531V139.479Z"/><path fill="url(#flameG)" d="M59 77.4527C59 67.7377 66.4576 64.0012 74.661 67.7377L91.8136 75.9581L116.424 50.5497C120.898 46.0659 129.847 45.3186 134.322 51.297L170.864 93.8934C184.288 108.84 191 122.291 191 138.732C191 174.602 162.661 203 125.373 203C88.8305 203 59 174.602 59 139.479V77.4527Z"/><path style="fill:var(--y7)" d="M122.64 113.67C124.133 111.443 127.12 111.443 129.36 113.67L144.293 127.768C151.013 134.446 154 141.125 154 147.803C154 163.386 142.053 176 125.627 176C109.947 176 98 163.386 98 147.803C98 140.383 101.733 132.962 107.707 127.026L122.64 113.67Z"/></symbol>
 </defs></svg>
 <section class="page" id="vCal">
 <header><h1>Naro 스도쿠</h1></header>
@@ -161,7 +161,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </div>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
-  <span class="cnt"><span class="coin"><svg viewBox="18 2 190 222" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg></span><span id="cnt"></span></span>
+  <span class="cnt"><span class="coin"><svg viewBox="55 43 140 164" aria-hidden="true"><use href="#flame" width="250" height="250"/></svg></span><span id="cnt"></span></span>
 </div>
 <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
 <div class="days" id="days"></div>
@@ -275,7 +275,7 @@ const today=()=>ymd(new Date());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dayLabel=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`};
 const keyOf=(date,lv)=>date+'|'+lv;
-const FLAME='<svg viewBox="4.5 -9.5 218 246" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg>';
+const FLAME='<svg viewBox="34 26 182 198" aria-hidden="true"><use href="#flame" width="250" height="250"/></svg>';
 function persist(){if(!S)return;const {undo,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
 const started=()=>S&&!S.done&&S.val.some((x,i)=>x&&!S.puzzle[i]);
 function blank(date,lv){
