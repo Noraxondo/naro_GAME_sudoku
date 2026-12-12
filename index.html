@@ -68,8 +68,9 @@ h1{margin:0;font-size:22px;font-weight:700}
 .days button:hover:not(:disabled) b{background:var(--b3)}
 .days .td b{color:var(--r1);font-weight:700}
 .days .ip b{box-shadow:inset 0 0 0 2px var(--y1)}
-.days .ok:not(.sel) b{background:none!important}
-.days .ok b svg{width:36px;height:42px;display:block}
+.days .ok b{background:none!important}
+.days .sel.ok b svg{--fs:var(--r1)}
+.days .ok b svg{width:43px;height:51px;display:block;overflow:visible}
 .days .sel b{background:var(--b4)}
 .play{display:block;width:100%;height:52px;margin-top:20px;border-radius:26px;background:var(--y1);color:var(--t1);font-size:17px;font-weight:600}
 .play:hover{background:var(--y3)}
@@ -148,7 +149,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="flameG" x1="113.5" y1="10.25" x2="113.5" y2="219" gradientUnits="userSpaceOnUse"><stop style="stop-color:var(--y4)"/><stop offset=".52" style="stop-color:var(--y5)"/><stop offset="1" style="stop-color:var(--y6)"/></linearGradient>
 <filter id="flameF" x="45" y="167" width="136" height="77" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation=".7"/></filter>
-<symbol id="flame" viewBox="0 0 216 258"><path opacity=".74" filter="url(#flameF)" style="fill:var(--y8)" d="M113.5 242C150 242 179.6 225.7 179.6 205.5C179.6 185.3 150 169 113.5 169C77 169 47.4 185.3 47.4 205.5C47.4 225.7 77 242 113.5 242Z"/><path fill="url(#flameG)" d="M25 51C25 38 35 33 46 38L69 49L102 15C108 9 120 8 126 16L175 73C193 93 202 111 202 133C202 181 164 219 114 219C65 219 25 181 25 134V51Z"/><path style="fill:var(--y7)" d="M110 99C112 96 116 96 119 99L139 118C148 127 152 136 152 145C152 166 136 183 114 183C93 183 77 166 77 145C77 135 82 125 90 117L110 99Z"/></symbol>
+<symbol id="flame" viewBox="0 0 216 258" overflow="visible"><path transform="translate(113.5 114) scale(1.12) translate(-113.5 -114)" style="fill:none;stroke:var(--fs,none);stroke-width:7px;stroke-linejoin:round" d="M25 51C25 38 35 33 46 38L69 49L102 15C108 9 120 8 126 16L175 73C193 93 202 111 202 133C202 181 164 219 114 219C65 219 25 181 25 134V51Z"/><path opacity=".74" filter="url(#flameF)" style="fill:var(--y8)" d="M113.5 242C150 242 179.6 225.7 179.6 205.5C179.6 185.3 150 169 113.5 169C77 169 47.4 185.3 47.4 205.5C47.4 225.7 77 242 113.5 242Z"/><path fill="url(#flameG)" d="M25 51C25 38 35 33 46 38L69 49L102 15C108 9 120 8 126 16L175 73C193 93 202 111 202 133C202 181 164 219 114 219C65 219 25 181 25 134V51Z"/><path style="fill:var(--y7)" d="M110 99C112 96 116 96 119 99L139 118C148 127 152 136 152 145C152 166 136 183 114 183C93 183 77 166 77 145C77 135 82 125 90 117L110 99Z"/></symbol>
 </defs></svg>
 <section class="page" id="vCal">
 <header><h1>Naro 스도쿠</h1></header>
@@ -273,7 +274,7 @@ const today=()=>ymd(new Date());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dayLabel=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`};
 const keyOf=(date,lv)=>date+'|'+lv;
-const FLAME='<svg viewBox="12 6 184 240" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg>';
+const FLAME='<svg viewBox="-6 -14 218 258" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg>';
 function persist(){if(!S)return;const {undo,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
 const started=()=>S&&!S.done&&S.val.some((x,i)=>x&&!S.puzzle[i]);
 function blank(date,lv){
