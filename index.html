@@ -6,7 +6,7 @@
 <title>Naro 스도쿠</title>
 <meta name="claude:search" content="날짜별로 매일 새 문제가 나오는 스도쿠 게임. 첫 화면의 월 달력에서 날짜를 고르고, 쉬움·보통·어려움·전문가 중 난이도를 고른 뒤 9×9 판을 푼다. 달력에 완료한 난이도가 점으로 표시된다. 메모, 되돌리기, 힌트, 오류 표시, 타이머를 지원한다. 흰 바탕에 따뜻한 회색 선, 선택한 줄을 노랗게 강조하는 깔끔한 디자인. 한 줄에 한 칸만 남으면 자동으로 채워 준다. Sudoku puzzle, number place.">
 <style>
-/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y2:#B88A00;--y3:#E0AF00;--h0:#EFEFEE;--h1:#FBEEBF;--h2:#F6DD80;--h3:#F2CC40;--h4:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
+/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y2:#B88A00;--y3:#E0AF00;--h0:#EFEFEE;--h1:#FBF1CC;--h2:#F8E499;--h3:#F4D666;--h4:#F1C933;--h5:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-6SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -38,11 +38,11 @@ h1{margin:0;font-size:22px;font-weight:700}
 .hg i{border-radius:3px;background:var(--h0);cursor:pointer}
 .hg i.f{background:var(--b2);cursor:default}
 .hg i.e{background:none;cursor:default}
-.hg i[data-v="1"]{background:var(--h1)}.hg i[data-v="2"]{background:var(--h2)}.hg i[data-v="3"]{background:var(--h3)}.hg i[data-v="4"]{background:var(--h4)}
+.hg i[data-v="1"]{background:var(--h1)}.hg i[data-v="2"]{background:var(--h2)}.hg i[data-v="3"]{background:var(--h3)}.hg i[data-v="4"]{background:var(--h4)}.hg i[data-v="5"]{background:var(--h5)}
 .hg i.t{box-shadow:0 0 0 1.5px var(--l5)}
 .lg{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;color:var(--t2)}
-.lg em{display:flex;align-items:center;gap:3px;font-style:normal;margin-left:6px}
 .lg i{width:11px;height:11px;border-radius:3px}
+.lg span{margin:0 4px}
 .mon{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
 .mon div{display:flex;align-items:center;gap:2px}
 .mon h2{margin:0 6px 0 0;font-size:19px;font-weight:600}
@@ -142,7 +142,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <div class="hm">
   <h3 id="hmTitle"></h3>
   <div class="hs" id="hs"><div class="hg" id="hg" aria-label="날짜별 완료 기록"></div></div>
-  <div class="lg"><em><i style="background:var(--h0)"></i>0회</em><em><i style="background:var(--h1)"></i>1회</em><em><i style="background:var(--h2)"></i>2회</em><em><i style="background:var(--h3)"></i>3회</em><em><i style="background:var(--h4)"></i>4회</em></div>
+  <div class="lg"><span>적음</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i><span>많음</span></div>
 </div>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
@@ -206,7 +206,8 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <script>
 {
 const LV=[{t:'쉬움',holes:38,hints:5},{t:'보통',holes:46,hints:3},{t:'어려움',holes:52,hints:3},{t:'전문가',holes:57,hints:2}];
-const GKEY='naro-sudoku-v2';
+const GKEY='naro-sudoku-v2',LKEY='naro-sudoku-log';
+let plays={};try{plays=JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){}
 const WD=['일','월','화','수','목','금','토'];
 // 한국 공휴일 (대체공휴일 포함)
 const HOL=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02','2026-05-05','2026-05-24','2026-05-25','2026-06-03','2026-06-06','2026-08-15','2026-08-17','2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25','2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-06-06','2027-08-15','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27']);
@@ -308,9 +309,9 @@ function renderHeat(){
     const s=ymd(d);
     if(d.getFullYear()!==y){h+='<i class="e"></i>';continue}
     if(s>t){h+='<i class="f"></i>';continue}
-    const v=LV.filter((_,i)=>status(s,i)===2).length;if(v)days++;
+    const n=Math.max(plays[s]||0,LV.filter((_,i)=>status(s,i)===2).length),v=Math.min(n,5);if(n)days++;
     if(s===t)cur=col;
-    h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getMonth()+1}월 ${d.getDate()}일 · ${v}회"></i>`;
+    h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getMonth()+1}월 ${d.getDate()}일 · ${n}회"></i>`;
   }
   $('hg').innerHTML=h;
   $('hmTitle').innerHTML=`${y}년 기록<span><b>${days}</b>일 완료</span>`;
@@ -387,7 +388,7 @@ function hint(){
   if(solved())win();
   render();flash(got);persist();
 }
-function win(){S.done=true}
+function win(){S.done=true;plays[V.date]=(plays[V.date]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
 function select(i){S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
 const togglePause=()=>{if(S.done)return;S.paused=!S.paused;render();persist()};
 

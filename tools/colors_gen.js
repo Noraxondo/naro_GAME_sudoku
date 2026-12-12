@@ -43,11 +43,12 @@ const groups = [
     { id: 'Y3', hex: '#E0AF00', use: '플레이 버튼 마우스 올림' },
   ]},
   { g: 'H', name: '기록 히트맵', items: [
-    { id: 'H0', hex: '#EFEFEE', ref: 'B3', use: '완료 0개인 날' },
-    { id: 'H1', mix: ['#EDBB00', 0.25], ref: 'Y1 25%', use: '1개 난이도 완료' },
-    { id: 'H2', mix: ['#EDBB00', 0.50], ref: 'Y1 50%', use: '2개 난이도 완료' },
-    { id: 'H3', mix: ['#EDBB00', 0.75], ref: 'Y1 75%', use: '3개 난이도 완료' },
-    { id: 'H4', hex: '#EDBB00', ref: 'Y1', use: '4개 난이도 모두 완료' },
+    { id: 'H0', hex: '#EFEFEE', ref: 'B3', use: '완료 0회인 날' },
+    { id: 'H1', mix: ['#EDBB00', 0.20], ref: 'Y1 20%', use: '하루 1회 완료' },
+    { id: 'H2', mix: ['#EDBB00', 0.40], ref: 'Y1 40%', use: '하루 2회 완료' },
+    { id: 'H3', mix: ['#EDBB00', 0.60], ref: 'Y1 60%', use: '하루 3회 완료' },
+    { id: 'H4', mix: ['#EDBB00', 0.80], ref: 'Y1 80%', use: '하루 4회 완료' },
+    { id: 'H5', hex: '#EDBB00', ref: 'Y1', use: '하루 5회 이상 완료' },
   ]},
   { g: 'L', name: '선', items: [
     { id: 'L1', hex: '#F2F1EF', use: '테두리, 구분선, 보조 버튼 테두리' },
