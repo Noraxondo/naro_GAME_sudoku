@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naro 数独</title>
+<meta name="claude:search" content="一个可以直接在浏览器里玩的数独游戏，九宫格填数字，有简单、中等、困难、专家四个难度。支持笔记模式、撤销、提示、错误标红、计时和最佳成绩记录。黄色谜题杂志风格的棋盘，黑色线条，朱红色强调。Sudoku puzzle game, number place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#191712);--ink:light-dark(#141210,#f4ecd8);
+--board:light-dark(#fffdf6,#26231c);--line:light-dark(#141210,#e9c84a);--thin:light-dark(#c9bfa6,#4a4436);
+--red:light-dark(#e2362a,#ff6a55);--given:light-dark(#141210,#f4ecd8);--user:light-dark(#1f5fbf,#7fb4ff);
+--peer:light-dark(#fff0b3,#332e22);--same:light-dark(#ffd98a,#5a4a1c);--sel:light-dark(#ffc23a,#8a6b12);
+--key:light-dark(#141210,#f4ecd8);--keyink:light-dark(#ffd23f,#191712);--soft:light-dark(#00000014,#ffffff14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:1040px;margin:0 auto;padding:clamp(14px,3vw,32px) max(16px,4vw);display:grid;gap:clamp(16px,3vw,36px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;grid-column:1/-1}
+h1{margin:0;font:900 clamp(32px,6vw,48px)/1.05 "Noto Sans SC",sans-serif;letter-spacing:-.02em}
+h1 b{font-family:Fredoka,sans-serif;font-weight:700}
+.stats{display:flex;gap:18px;font-weight:700;font-size:17px;flex-wrap:wrap}
+.stats span{font-family:Fredoka,sans-serif;font-size:22px;margin-left:4px}
+.stats .bad span{color:var(--red)}
+.boardwrap{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:center;filter:drop-shadow(8px 8px 0 var(--ink))}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;height:100%;background:var(--board);border:3px solid var(--line);border-radius:10px;overflow:hidden;user-select:none;touch-action:manipulation}
+.c{position:relative;display:grid;place-items:center;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font:600 clamp(20px,6.4vw,36px)/1 Fredoka,sans-serif;color:var(--user);cursor:pointer;outline:none}
+.c:nth-child(9n){border-right:0}.c:nth-child(n+73){border-bottom:0}
+.c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2.5px solid var(--line)}
+.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2.5px solid var(--line)}
+.c.g{color:var(--given)}
+.c.p{background:var(--peer)}.c.s{background:var(--same)}.c.sel{background:var(--sel)}
+.c.x{color:var(--red)}.c.x.g{color:var(--given);box-shadow:inset 0 0 0 3px var(--red)}
+.c.hint{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.n{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:500 clamp(9px,2.1vw,13px)/1 Fredoka,sans-serif;color:light-dark(#6b604a,#b8ab8a)}
+.n i{font-style:normal;display:grid;place-items:center}
+.n i.m{color:var(--ink);font-weight:700;background:var(--same);border-radius:3px}
+.veil{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:var(--board);border:3px solid var(--line);border-radius:10px;padding:24px}
+.veil.on{display:grid}
+.veil h2{margin:0 0 6px;font:900 clamp(28px,6vw,40px)/1.1 "Noto Sans SC",sans-serif}
+.veil p{margin:0 0 18px;font-size:17px}
+aside{display:grid;gap:18px;max-width:560px;width:100%;justify-self:center}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);padding:5px;border-radius:12px}
+button{font:700 16px/1 "Noto Sans SC",sans-serif;color:var(--ink);background:none;border:0;border-radius:10px;min-height:44px;cursor:pointer;padding:0 10px}
+button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.lv button[aria-pressed=true]{background:var(--ink);color:var(--keyink)}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+@media(min-width:860px){.pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pad button{aspect-ratio:1.5}}
+.pad button{background:var(--key);color:var(--keyink);font:600 clamp(22px,5vw,34px)/1 Fredoka,sans-serif;min-height:56px;display:grid;place-items:center;gap:0;padding:4px 0;box-shadow:0 4px 0 var(--red)}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red)}
+.pad button small{font:600 12px/1 Fredoka,sans-serif;opacity:.7}
+.pad button:disabled{opacity:.25;box-shadow:none;cursor:default}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tools button{display:grid;place-items:center;gap:4px;padding:8px 2px;font-size:14px;border:2px solid var(--ink);background:var(--board)}
+.tools button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tools button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tools em{font-style:normal;font-size:12px;font-family:Fredoka,sans-serif}
+.big{background:var(--red);color:#fff;font-size:17px;padding:0 22px;min-height:48px;box-shadow:0 4px 0 var(--ink)}
+.best{font-size:14px;opacity:.85;display:flex;gap:14px;flex-wrap:wrap}
+.best b{font-family:Fredoka,sans-serif;font-size:16px}
+.keys{font-size:13px;opacity:.75;margin:0}
+@media(prefers-reduced-motion:reduce){.c.hint{animation:none}.pad button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Naro <b>数独</b></h1>
+  <div class="stats">
+    <div>时间<span id="time">00:00</span></div>
+    <div id="errBox">错误<span id="err">0</span></div>
+  </div>
+</header>
+
+<div class="boardwrap">
+  <div id="board" role="grid" aria-label="数独棋盘"></div>
+  <div class="veil" id="veil">
+    <div>
+      <h2 id="vTitle">已暂停</h2>
+      <p id="vText">点继续回到棋盘</p>
+      <button class="big" id="vBtn">继续</button>
+    </div>
+  </div>
+</div>
+
+<aside>
+  <div class="lv" id="lv" role="group" aria-label="难度"></div>
+  <div class="tools">
+    <button id="undo" title="撤销 (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>撤销</button>
+    <button id="erase" title="擦除 (Delete)"><svg viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l7 7-8 8Z"/><path d="M7 21h14"/></svg>擦除</button>
+    <button id="note" aria-pressed="false" title="笔记 (N)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>笔记</button>
+    <button id="hint" title="提示 (H)"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>提示<em id="hintN"></em></button>
+    <button id="pause" title="暂停 (P)"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>暂停</button>
+  </div>
+  <div class="pad" id="pad"></div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <button class="big" id="new">新游戏</button>
+    <div class="best" id="best"></div>
+  </div>
+  <p class="keys">键盘：方向键移动，1–9 填数，Delete 擦除，N 笔记，H 提示，Ctrl+Z 撤销</p>
+</aside>
+</main>
+
+<script>
+{
+const LV=[{k:'easy',t:'简单',holes:38,hints:5},{k:'mid',t:'中等',holes:46,hints:3},{k:'hard',t:'困难',holes:52,hints:3},{k:'pro',t:'专家',holes:57,hints:2}];
+const SAVE='naro-sudoku-v1',BEST='naro-sudoku-best-v1';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const row=i=>i/9|0,col=i=>i%9,box=i=>(row(i)/3|0)*3+(col(i)/3|0);
+const PEERS=[...Array(81)].map((_,i)=>[...Array(81).keys()].filter(j=>j!==i&&(row(j)===row(i)||col(j)===col(i)||box(j)===box(i))));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* bitmask solver: counts solutions up to limit */
+function solve(g,limit,out){
+  g=g.slice();let n=0;
+  const R=Array(9).fill(0),C=Array(9).fill(0),B=Array(9).fill(0);
+  for(let i=0;i<81;i++)if(g[i]){const m=1<<g[i];if((R[row(i)]|C[col(i)]|B[box(i)])&m)return 0;R[row(i)]|=m;C[col(i)]|=m;B[box(i)]|=m}
+  (function go(){
+    let best=-1,bm=0,bc=10;
+    for(let i=0;i<81;i++)if(!g[i]){const m=~(R[row(i)]|C[col(i)]|B[box(i)])&1022;let c=0,x=m;while(x){x&=x-1;c++}if(c<bc){bc=c;best=i;bm=m;if(c<2)break}}
+    if(best<0){n++;if(out&&!out.length)out.push(...g);return}
+    if(!bc)return;
+    const r=row(best),c=col(best),b=box(best);
+    const ds=shuffle([1,2,3,4,5,6,7,8,9].filter(d=>bm&(1<<d)));
+    for(const d of ds){const m=1<<d;g[best]=d;R[r]|=m;C[c]|=m;B[b]|=m;go();R[r]&=~m;C[c]&=~m;B[b]&=~m;g[best]=0;if(n>=limit)return}
+  })();
+  return n;
+}
+function generate(holes){
+  const sol=[];solve(Array(81).fill(0),1,sol);
+  const p=sol.slice();let removed=0;
+  for(const i of shuffle([...Array(81).keys()])){
+    if(removed>=holes)break;
+    const v=p[i];p[i]=0;
+    if(solve(p,2)===1)removed++;else p[i]=v;
+  }
+  return {puzzle:p,solution:sol};
+}
+
+let S;
+const cells=[];
+const board=$('board');
+for(let i=0;i<81;i++){const d=document.createElement('div');d.className='c';d.tabIndex=i?-1:0;d.setAttribute('role','gridcell');d.dataset.i=i;board.appendChild(d);cells.push(d)}
+$('lv').innerHTML=LV.map((l,i)=>`<button data-l="${i}" aria-pressed="false">${l.t}</button>`).join('');
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}" aria-label="填 ${d}">${d}<small></small></button>`).join('');
+
+function fresh(lv){
+  const {puzzle,solution}=generate(LV[lv].holes);
+  S={lv,puzzle,solution,val:puzzle.slice(),notes:Array(81).fill(0),sel:puzzle.indexOf(0),errs:0,time:0,hints:LV[lv].hints,undo:[],done:false,paused:false,noteMode:false};
+  render();persist();
+}
+const fmt=t=>String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function persist(){store.set(SAVE,S)}
+
+function render(){
+  const v=S.val,sel=S.sel,sv=sel>=0?v[sel]:0;
+  const counts=Array(10).fill(0);v.forEach(x=>x&&counts[x]++);
+  for(let i=0;i<81;i++){
+    const c=cells[i],x=v[i],given=!!S.puzzle[i];
+    const conflict=x&&PEERS[i].some(j=>v[j]===x);
+    const wrong=x&&!given&&x!==S.solution[i];
+    c.className='c'+(given?' g':'')+(i===sel?' sel':sel>=0&&PEERS[sel].includes(i)?' p':'')+(sv&&x===sv&&i!==sel?' s':'')+((conflict||wrong)?' x':'');
+    if(x)c.textContent=x;
+    else if(S.notes[i]){c.innerHTML='<div class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>`<i class="${sv===d&&S.notes[i]&(1<<d)?'m':''}">${S.notes[i]&(1<<d)?d:''}</i>`).join('')+'</div>'}
+    else c.textContent='';
+    c.setAttribute('aria-label',`第${row(i)+1}行第${col(i)+1}列 ${x||'空'}`);
+    c.tabIndex=i===Math.max(sel,0)?0:-1;
+  }
+  document.querySelectorAll('#pad button').forEach(b=>{const d=+b.dataset.d;b.disabled=counts[d]>=9||S.done;b.querySelector('small').textContent=9-counts[d]||''});
+  document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.lv));
+  $('note').setAttribute('aria-pressed',S.noteMode);
+  $('hintN').textContent=S.hints;$('hint').disabled=!S.hints||S.done;
+  $('err').textContent=S.errs;$('errBox').className=S.errs?'bad':'';
+  $('time').textContent=fmt(S.time);
+  const best=store.get(BEST)||{};
+  $('best').innerHTML='最佳 '+LV.map((l,i)=>`${l.t} <b>${best[i]!=null?fmt(best[i]):'—'}</b>`).join(' · ');
+  const veil=$('veil');
+  if(S.done){veil.className='veil on';$('vTitle').textContent='完成！';$('vText').textContent=`${LV[S.lv].t} · 用时 ${fmt(S.time)} · 错误 ${S.errs} 次`;$('vBtn').textContent='再来一局'}
+  else if(S.paused){veil.className='veil on';$('vTitle').textContent='已暂停';$('vText').textContent='点继续回到棋盘';$('vBtn').textContent='继续'}
+  else veil.className='veil';
+}
+
+function push(){S.undo.push([S.val.slice(),S.notes.slice()]);if(S.undo.length>200)S.undo.shift()}
+function input(d){
+  const i=S.sel;if(i<0||S.done||S.paused||S.puzzle[i])return;
+  if(S.noteMode){if(S.val[i])return;push();S.notes[i]^=1<<d}
+  else{
+    if(S.val[i]===d)return;
+    push();S.val[i]=d;S.notes[i]=0;
+    if(d!==S.solution[i])S.errs++;
+    else PEERS[i].forEach(j=>S.notes[j]&=~(1<<d));
+    if(S.val.every((x,k)=>x===S.solution[k]))win();
+  }
+  render();persist();
+}
+function erase(){const i=S.sel;if(i<0||S.done||S.puzzle[i]||(!S.val[i]&&!S.notes[i]))return;push();S.val[i]=0;S.notes[i]=0;render();persist()}
+function undo(){if(!S.undo.length||S.done)return;[S.val,S.notes]=S.undo.pop();render();persist()}
+function hint(){
+  if(!S.hints||S.done||S.paused)return;
+  let i=S.sel;
+  if(i<0||S.val[i]===S.solution[i]){const empty=[...Array(81).keys()].filter(k=>S.val[k]!==S.solution[k]);if(!empty.length)return;i=empty[Math.random()*empty.length|0]}
+  push();S.hints--;S.sel=i;S.val[i]=S.solution[i];S.notes[i]=0;PEERS[i].forEach(j=>S.notes[j]&=~(1<<S.val[i]));
+  if(S.val.every((x,k)=>x===S.solution[k]))win();
+  render();cells[i].classList.add('hint');persist();
+}
+function win(){
+  S.done=true;const best=store.get(BEST)||{};
+  if(best[S.lv]==null||S.time<best[S.lv]){best[S.lv]=S.time;store.set(BEST,best)}
+}
+function select(i){S.sel=i;render();cells[i].focus({preventScroll:true});persist()}
+
+board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)fresh(+b.dataset.l)});
+$('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;
+$('note').onclick=()=>{S.noteMode=!S.noteMode;render();persist()};
+$('pause').onclick=()=>{if(S.done)return;S.paused=!S.paused;render();persist()};
+$('new').onclick=()=>fresh(S.lv);
+$('vBtn').onclick=()=>{if(S.done)fresh(S.lv);else{S.paused=false;render();persist()}};
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
+  const k=e.key;
+  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
+  if(mv){e.preventDefault();let i=S.sel<0?0:S.sel;
+    if(mv===-1&&col(i)===0||mv===1&&col(i)===8)return;
+    i+=mv;if(i>=0&&i<81)select(i);return}
+  if(/^[1-9]$/.test(k))input(+k);
+  else if(k==='Backspace'||k==='Delete'||k==='0')erase();
+  else if(k==='n'||k==='N'){S.noteMode=!S.noteMode;render()}
+  else if(k==='h'||k==='H')hint();
+  else if(k==='p'||k==='P')$('pause').click();
+});
+setInterval(()=>{if(S&&!S.done&&!S.paused&&!document.hidden){S.time++;$('time').textContent=fmt(S.time);if(S.time%5===0)persist()}},1000);
+
+function start(data){
+  const saved=data&&data.solution?data:store.get(SAVE);
+  if(saved&&saved.solution&&saved.val&&saved.val.length===81){S=Object.assign({undo:[],notes:Array(81).fill(0)},saved);render()}
+  else fresh(1);
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
