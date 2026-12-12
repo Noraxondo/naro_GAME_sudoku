@@ -32,13 +32,13 @@ const groups = [
   ]},
   { g: 'G', name: '칸', items: [
     { id: 'G1', hex: '#FFFFFF', ref: 'B1', use: '보통 칸' },
-    { id: 'G2', mix: ['#EDBB00', 0.20], ref: 'Y1 20%', use: '선택한 칸과 같은 행·열·박스 강조 (노랑)' },
+    { id: 'G2', hex: '#E6E5E4', ref: 'B4', use: '선택한 칸과 같은 행·열·박스 강조 (회색)' },
     { id: 'G3', mix: ['#EDBB00', 0.45], ref: 'Y1 45%', use: '선택한 칸과 같은 숫자 (노랑, G2 보다 진하게)' },
     { id: 'G4', mix: ['#EDBB00', 0.75], ref: 'Y1 75%', use: '선택한 칸 (노랑, 가장 진하게)' },
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
   ]},
   { g: 'Y', name: '노랑', items: [
-    { id: 'Y1', hex: '#EDBB00', use: '칸 강조의 기준 노랑 (G2·G3·G4 는 이 색을 흰색과 섞어 만듦)' },
+    { id: 'Y1', hex: '#EDBB00', use: '칸 강조의 기준 노랑 (G3·G4 는 이 색을 흰색과 섞어 만듦)' },
   ]},
   { g: 'L', name: '선', items: [
     { id: 'L1', hex: '#F2F1EF', use: '테두리, 구분선, 보조 버튼 테두리' },
