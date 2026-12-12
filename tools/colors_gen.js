@@ -38,7 +38,9 @@ const groups = [
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
   ]},
   { g: 'Y', name: '노랑', items: [
-    { id: 'Y1', hex: '#EDBB00', use: '칸 강조의 기준 노랑 (G3·G4 는 이 색을 흰색과 섞어 만듦), 달력의 완료 점' },
+    { id: 'Y1', hex: '#EDBB00', use: '기준 노랑: G3·G4 의 바탕(흰색과 섞음), 달력의 완료 동전, 플레이 버튼' },
+    { id: 'Y2', hex: '#B88A00', use: '완료 동전 안의 별' },
+    { id: 'Y3', hex: '#E0AF00', use: '플레이 버튼 마우스 올림' },
   ]},
   { g: 'L', name: '선', items: [
     { id: 'L1', hex: '#F2F1EF', use: '테두리, 구분선, 보조 버튼 테두리' },
