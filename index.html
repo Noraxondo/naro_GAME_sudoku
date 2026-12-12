@@ -28,6 +28,15 @@ h1{margin:0;font-size:22px;font-weight:700}
 .ib:disabled{opacity:.35;cursor:default;background:none}
 .page{max-width:520px;margin:0 auto;padding:18px 16px 32px}
 .page header{margin-bottom:12px}
+.yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 18px}
+@media(min-width:500px){.yr{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.yr button{height:40px;border-radius:20px;background:var(--b2);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:500;padding:0 4px;white-space:nowrap}
+.yr button:hover:not(:disabled){background:var(--b3)}
+.yr button:disabled{color:var(--t3);cursor:default}
+.yr button.on{background:var(--b4);font-weight:600}
+.yr .pg{width:16px;height:16px;border-radius:50%;flex:none;background:conic-gradient(var(--y1) calc(var(--p)*1%),var(--b4) 0);-webkit-mask:radial-gradient(circle,transparent 4.5px,#000 5px);mask:radial-gradient(circle,transparent 4.5px,#000 5px)}
+.yr .on .pg{background:conic-gradient(var(--y1) calc(var(--p)*1%),var(--b1) 0)}
+.yr .coin{width:16px;height:16px}
 .mon{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
 .mon div{display:flex;align-items:center;gap:2px}
 .mon h2{margin:0 6px 0 0;font-size:19px;font-weight:600}
@@ -124,6 +133,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <body>
 <section class="page" id="vCal">
 <header><h1>Naro 스도쿠</h1></header>
+<div class="yr" id="yr" role="group" aria-label="월별 출석"></div>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
   <span class="cnt"><span class="coin"><svg viewBox="0 0 24 24"><path d="M12,17.27L18.18,21l-1.64-7.03L22,9.24l-7.19-0.61L12,2L9.19,8.63L2,9.24l5.46,4.73L5.82,21Z"/></svg></span><span id="cnt"></span></span>
@@ -276,6 +286,11 @@ function renderCal(){
   }
   $('days').innerHTML=h;
   $('cnt').textContent=`${done}/${n}`;
+  $('yr').innerHTML=[...Array(12)].map((_,m)=>{
+    const dn=new Date(V.y,m+1,0).getDate(),fut=V.y>now.getFullYear()||(V.y===now.getFullYear()&&m>now.getMonth());
+    let c=0;if(!fut)for(let d=1;d<=dn;d++){const s=ymd(new Date(V.y,m,d));if(LV.some((_,i)=>status(s,i)===2))c++}
+    const mark=c>=dn?`<span class="coin">${STAR}</span>`:`<span class="pg" style="--p:${Math.round(c/dn*100)}"></span>`;
+    return `<button data-m="${m}" class="${m===V.m?'on':''}"${fut?' disabled':''} aria-label="${m+1}월 ${c}/${dn}">${m+1}월${fut?'':mark}</button>`}).join('');
   $('play').disabled=!V.sel||V.sel>t;
 }
 function renderLv(){
@@ -356,6 +371,7 @@ const togglePause=()=>{if(S.done)return;S.paused=!S.paused;render();persist()};
 board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(V.sel===b.dataset.d)openLv(V.sel);else{V.sel=b.dataset.d;renderCal()}});
+$('yr').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){V.m=+b.dataset.m;renderCal()}});
 $('play').onclick=()=>{if(V.sel)openLv(V.sel)};
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openGame(V.date,+b.dataset.l)});
 $('mPrev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
