@@ -70,7 +70,7 @@ const groups = [
   { g: 'R', name: '빨강', items: [
     { id: 'R1', hex: '#FF4C4B', use: '브랜드 빨강: 달력의 오늘, 처음부터 다시 하기 확인 버튼' },
     { id: 'R3', hex: '#FFEDED', use: '빨강 연한 바탕' },
-    { id: 'R4', hex: '#FF8281', use: '달력의 주말·공휴일 날짜' },
+    { id: 'R4', hex: '#FF8281', use: '달력의 주말·공휴일 날짜, 선택한 완료 날짜의 불꽃 테두리' },
   ]},
   { g: 'F', name: '포커스', items: [
     { id: 'F1', hex: '#ABAAA7', use: '키보드 포커스 테두리' },
