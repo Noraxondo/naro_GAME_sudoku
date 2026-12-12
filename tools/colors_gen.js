@@ -38,9 +38,13 @@ const groups = [
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
   ]},
   { g: 'Y', name: '노랑', items: [
-    { id: 'Y1', hex: '#EDBB00', use: '기준 노랑: G3·G4 의 바탕(흰색과 섞음), 달력의 완료 동전, 플레이 버튼' },
-    { id: 'Y2', hex: '#B88A00', use: '완료 동전 안의 별' },
+    { id: 'Y1', hex: '#EDBB00', use: '기준 노랑: G3·G4 의 바탕(흰색과 섞음), 플레이 버튼' },
     { id: 'Y3', hex: '#E0AF00', use: '플레이 버튼 마우스 올림' },
+    { id: 'Y4', hex: '#F69600', use: '완료 불꽃 그라데이션 위' },
+    { id: 'Y5', hex: '#F5AD02', use: '완료 불꽃 그라데이션 가운데' },
+    { id: 'Y6', hex: '#F1C600', use: '완료 불꽃 그라데이션 아래' },
+    { id: 'Y7', hex: '#F3DD73', use: '완료 불꽃 속 불꽃' },
+    { id: 'Y8', hex: '#F4DF8B', use: '완료 불꽃 바닥 그림자' },
   ]},
   { g: 'H', name: '기록 히트맵', items: [
     { id: 'H0', hex: '#EFEFEE', ref: 'B3', use: '완료 0회인 날' },

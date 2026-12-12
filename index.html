@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="claude:search" content="날짜별로 매일 새 문제가 나오는 스도쿠 게임. 첫 화면의 월 달력에서 날짜를 고르고, 쉬움·보통·어려움·전문가 중 난이도를 고른 뒤 9×9 판을 푼다. 완료한 날은 달력에 별 동전으로, 위쪽 연간 기록에 노란 칸으로 표시된다. 오늘을 완료하면 지난 날짜를 보충할 수 있다. 메모, 되돌리기, 힌트, 오류 표시, 타이머를 지원한다. 흰 바탕에 따뜻한 회색 선, 선택한 줄을 노랗게 강조하는 깔끔한 디자인. Sudoku puzzle, number place.">
 <style>
-/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y2:#B88A00;--y3:#E0AF00;--h0:#EFEFEE;--h1:#FBF1CC;--h2:#F8E499;--h3:#F4D666;--h4:#F1C933;--h5:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
+/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y3:#E0AF00;--y4:#F69600;--y5:#F5AD02;--y6:#F1C600;--y7:#F3DD73;--y8:#F4DF8B;--h0:#EFEFEE;--h1:#FBF1CC;--h2:#F8E499;--h3:#F4D666;--h4:#F1C933;--h5:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-6SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -56,8 +56,8 @@ h1{margin:0;font-size:22px;font-weight:700}
 .mon h2{margin:0 6px 0 0;font-size:19px;font-weight:600}
 .mon .ib{width:30px;height:30px}.mon .ib svg{width:20px;height:20px}
 .cnt{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
-.coin{width:26px;height:26px;border-radius:50%;background:var(--y1);display:grid;place-items:center;flex:none}
-.coin svg{width:62%;height:62%;fill:var(--y2)}
+.coin{width:24px;height:28px;flex:none}
+.coin svg{width:100%;height:100%;display:block}
 .wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wk span{text-align:center;font-size:12px;color:var(--t2);padding:6px 0}
 .wk span:first-child,.wk span:last-child{color:var(--r4)}
@@ -68,8 +68,8 @@ h1{margin:0;font-size:22px;font-weight:700}
 .days button:hover:not(:disabled) b{background:var(--b3)}
 .days .td b{color:var(--r1);font-weight:700}
 .days .ip b{box-shadow:inset 0 0 0 2px var(--y1)}
-.days .ok b{background:var(--y1)!important}
-.days .ok b svg{width:58%;height:58%;fill:var(--y2)}
+.days .ok b{background:none!important}
+.days .ok b svg{width:36px;height:42px;display:block}
 .days .sel b{background:var(--b4)}
 .days .sel.ok b{box-shadow:0 0 0 2px var(--b1),0 0 0 4px var(--l5)}
 .play{display:block;width:100%;height:52px;margin-top:20px;border-radius:26px;background:var(--y1);color:var(--t1);font-size:17px;font-weight:600}
@@ -146,6 +146,11 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="flameG" x1="113.5" y1="10.25" x2="113.5" y2="219" gradientUnits="userSpaceOnUse"><stop style="stop-color:var(--y4)"/><stop offset=".52" style="stop-color:var(--y5)"/><stop offset="1" style="stop-color:var(--y6)"/></linearGradient>
+<filter id="flameF" x="45" y="167" width="136" height="77" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation=".7"/></filter>
+<symbol id="flame" viewBox="0 0 216 258"><path opacity=".74" filter="url(#flameF)" style="fill:var(--y8)" d="M113.5 242C150 242 179.6 225.7 179.6 205.5C179.6 185.3 150 169 113.5 169C77 169 47.4 185.3 47.4 205.5C47.4 225.7 77 242 113.5 242Z"/><path fill="url(#flameG)" d="M25 51C25 38 35 33 46 38L69 49L102 15C108 9 120 8 126 16L175 73C193 93 202 111 202 133C202 181 164 219 114 219C65 219 25 181 25 134V51Z"/><path style="fill:var(--y7)" d="M110 99C112 96 116 96 119 99L139 118C148 127 152 136 152 145C152 166 136 183 114 183C93 183 77 166 77 145C77 135 82 125 90 117L110 99Z"/></symbol>
+</defs></svg>
 <section class="page" id="vCal">
 <header><h1>Naro 스도쿠</h1></header>
 <div class="hm">
@@ -155,7 +160,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </div>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
-  <span class="cnt"><span class="coin"><svg viewBox="0 0 24 24"><path d="M12,17.27L18.18,21l-1.64-7.03L22,9.24l-7.19-0.61L12,2L9.19,8.63L2,9.24l5.46,4.73L5.82,21Z"/></svg></span><span id="cnt"></span></span>
+  <span class="cnt"><span class="coin"><svg viewBox="22 6 184 240" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg></span><span id="cnt"></span></span>
 </div>
 <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
 <div class="days" id="days"></div>
@@ -269,7 +274,7 @@ const today=()=>ymd(new Date());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dayLabel=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`};
 const keyOf=(date,lv)=>date+'|'+lv;
-const STAR='<svg viewBox="0 0 24 24"><path d="M12,17.27L18.18,21l-1.64-7.03L22,9.24l-7.19-0.61L12,2L9.19,8.63L2,9.24l5.46,4.73L5.82,21Z"/></svg>';
+const FLAME='<svg viewBox="22 6 184 240" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg>';
 function persist(){if(!S)return;const {undo,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
 const started=()=>S&&!S.done&&S.val.some((x,i)=>x&&!S.puzzle[i]);
 function blank(date,lv){
@@ -304,7 +309,7 @@ function renderCal(){
   for(let d=1;d<=n;d++){
     const dt=new Date(V.y,V.m,d),s=ymd(dt),we=dt.getDay()===0||dt.getDay()===6||HOL.has(s);
     const st=LV.map((_,i)=>status(s,i)),ok=st.includes(2),ip=!ok&&st.includes(1);if(ok)done++;
-    h+=`<button data-d="${s}" class="${we?'we':''}${s===t?' td':''}${ok?' ok':''}${ip?' ip':''}${s===V.sel?' sel':''}"${s>t?' disabled':''} aria-label="${V.m+1}월 ${d}일${ok?' 완료':''}" aria-pressed="${s===V.sel}"><b>${ok?STAR:d}</b></button>`;
+    h+=`<button data-d="${s}" class="${we?'we':''}${s===t?' td':''}${ok?' ok':''}${ip?' ip':''}${s===V.sel?' sel':''}"${s>t?' disabled':''} aria-label="${V.m+1}월 ${d}일${ok?' 완료':''}" aria-pressed="${s===V.sel}"><b>${ok?FLAME:d}</b></button>`;
   }
   $('days').innerHTML=h;
   $('cnt').textContent=`${done}/${n}`;
