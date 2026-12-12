@@ -16,7 +16,12 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:20px
 @media(min-width:860px){main{grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:40px;align-items:start;padding-top:28px}}
 header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:52px}
 h1{margin:0;font-size:22px;font-weight:700}
-.stats{display:flex;gap:16px;font-size:13px;color:var(--t2)}
+.stats{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--t2)}
+.tm{display:flex;align-items:center}
+#pause{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;margin-right:4px}
+#pause:hover{background:var(--b3)}
+#pause svg{width:20px;height:20px;fill:var(--i1)}
+#pause[aria-pressed=true]{background:var(--b4)}#pause[aria-pressed=true] svg{fill:var(--i3)}
 .stats b{color:var(--t1);font-weight:600;margin-left:6px;font-size:15px}
 .stats .bad b{color:var(--n3)}
 .wrap{position:relative;aspect-ratio:1;width:100%;max-width:520px;justify-self:center}
@@ -51,7 +56,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 .lv button{height:36px;border-radius:8px;font-size:14px;color:var(--t2)}
 .lv button:hover{background:var(--b3)}
 .lv button[aria-pressed=true]{background:var(--b1);color:var(--t1);font-weight:600;box-shadow:0 0 0 1px #0f0f0f0d,0 1px 3px #0f0f0f1a}
-.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .tools button{display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:10px;font-size:12px;color:var(--t2)}
 .tools button:hover{background:var(--b3)}
 .tools button[aria-pressed=true]{background:var(--b4);color:var(--t1)}
@@ -84,7 +89,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <header>
   <h1>Naro 스도쿠</h1>
   <div class="stats">
-    <div>시간<b id="time">00:00</b></div>
+    <div class="tm"><button id="pause" title="일시정지 (P)" aria-label="일시정지"><svg viewBox="0 0 24 24"><path id="pIcon" d="M13,19V5h6V19H13ZM5,19V5h6V19H5Zm10-2h2V7H15V17ZM7,17H9V7H7V17ZM7,7V17V7Zm8,0V17V7Z"/></svg></button>시간<b id="time">00:00</b></div>
     <div id="errBox">실수<b id="err">0</b></div>
   </div>
 </header>
@@ -107,7 +112,6 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
     <button id="erase" title="지우기 (Delete)"><svg viewBox="0 0 24 24"><path d="M17.25,18H22v2H15.25l2-2ZM4.75,20L2.63,17.88Q2.05,17.3 2.04,16.45T2.6,15l11-11.4Q14.18,3 15.01,3t1.41,0.57L21.4,8.55q0.57,0.58 0.57,1.43T21.4,11.4L13,20H4.75Zm7.4-2L20,9.95L15.05,5L4,16.4L5.6,18h6.55ZM12,12Z"/></svg>지우기</button>
     <button id="note" aria-pressed="false" title="메모 (N)"><svg viewBox="0 0 24 24"><path d="M10.05,21l2-2H22v2H10.05ZM5,19H6.43L16.2,9.23L14.78,7.8L5,17.58V19ZM3,21V16.75L16.2,3.57q0.28-0.28 0.65-0.43T17.63,3q0.4,0 0.76,0.16T19.05,3.6L20.43,5q0.28,0.3 0.43,0.66T21,6.4q0,0.4-0.14,0.76T20.43,7.82L7.25,21H3ZM19,6.4L17.6,5L19,6.4ZM15.48,8.52L14.78,7.8L16.2,9.23l-0.72-0.7Z"/></svg>메모</button>
     <button id="hint" title="힌트 (H)"><svg viewBox="0 0 24 24"><path d="M10.59,21.41Q10,20.83 10,20h4q0,0.82-0.59,1.41T12,22t-1.41-0.59ZM8,19V17h8v2H8Zm0.25-3q-1.72-1.03-2.74-2.75Q4.5,11.52 4.5,9.5q0-3.13 2.19-5.31T12,2t5.31,2.19T19.5,9.5q0,2.02-1.01,3.75T15.75,16H8.25Zm0.6-2h6.3q1.13-0.8 1.74-1.98T17.5,9.5q0-2.3-1.6-3.9T12,4T8.1,5.6T6.5,9.5q0,1.35 0.61,2.52T8.85,14ZM12,14Z"/></svg><span>힌트 <em id="hintN"></em></span></button>
-    <button id="pause" title="일시정지 (P)"><svg viewBox="0 0 24 24"><path d="M13,19V5h6V19H13ZM5,19V5h6V19H5Zm10-2h2V7H15V17ZM7,17H9V7H7V17ZM7,7V17V7Zm8,0V17V7Z"/></svg>일시정지</button>
   </div>
   <div class="pad" id="pad"></div>
   <div class="foot">
@@ -213,6 +217,7 @@ function render(){
   if(S.done){veil.className='veil on';$('vTitle').textContent='완료';$('vText').textContent=`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent='다시 하기'}
   else if(S.paused){veil.className='veil on';$('vTitle').textContent='일시정지';$('vText').textContent='계속하려면 누르세요';$('vBtn').textContent='계속'}
   else veil.className='veil';
+  const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M8,19V5l11,7L8,19Zm2-7Zm0,3.35L15.25,12L10,8.65v6.7Z':'M13,19V5h6V19H13ZM5,19V5h6V19H5Zm10-2h2V7H15V17ZM7,17H9V7H7V17ZM7,7V17V7Zm8,0V17V7Z');
 }
 
 function push(){S.undo.push([S.val.slice(),S.notes.slice()]);if(S.undo.length>200)S.undo.shift()}
