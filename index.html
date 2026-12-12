@@ -114,6 +114,9 @@ button.sec.freeb{display:block;width:100%;height:44px;margin-top:10px;border-rad
 .n i.m{color:var(--n2);font-weight:600}
 .veil{position:absolute;inset:0;display:none;place-items:center;background:#ffffffd9;border-radius:12px}
 .veil.on{display:grid}
+.c.hf{box-shadow:inset 0 0 0 2.5px var(--y4)}
+.hx{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--b2);font-size:13px;line-height:1.6;color:var(--t1)}
+.hx b{font-weight:600;margin-right:6px}
 .vrow{display:flex;justify-content:center;gap:8px}
 .card{background:var(--b1);border-radius:14px;box-shadow:var(--shadow);padding:24px 28px;text-align:center;width:min(320px,86%)}
 .card h2{margin:0 0 4px;font-size:19px;font-weight:600}
@@ -207,6 +210,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </div>
 
 <aside>
+  <p class="hx" id="hx" role="status" hidden></p>
   <div class="tools">
     <button id="undo" title="되돌리기 (⌘Z)"><svg viewBox="0 0 24 24"><path d="M7,19V17h7.1q1.57,0 2.74-1T18,13.5T16.84,11T14.1,10H7.8l2.6,2.6L9,14L4,9L9,4l1.4,1.4L7.8,8h6.3q2.43,0 4.16,1.57T20,13.5t-1.74,3.93Q16.53,19 14.1,19H7Z"/></svg>되돌리기</button>
     <button id="erase" title="지우기 (Delete)"><svg viewBox="0 0 24 24"><path d="M17.25,18H22v2H15.25l2-2ZM4.75,20L2.63,17.88Q2.05,17.3 2.04,16.45T2.6,15l11-11.4Q14.18,3 15.01,3t1.41,0.57L21.4,8.55q0.57,0.58 0.57,1.43T21.4,11.4L13,20H4.75Zm7.4-2L20,9.95L15.05,5L4,16.4L5.6,18h6.55ZM12,12Z"/></svg>지우기</button>
@@ -289,7 +293,7 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const dayLabel=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`};
 const keyOf=(date,lv)=>date+'|'+lv;
 const FLAME='<svg viewBox="34 26 182 198" aria-hidden="true"><use href="#flame" width="250" height="250"/></svg>';
-function persist(){if(!S)return;const {undo,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
+function persist(){if(!S)return;const {undo,hl,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
 const started=()=>S&&!S.done&&S.val.some((x,i)=>x&&!S.puzzle[i]);
 // 자유 모드는 날짜 대신 'free' 를 쓰고, 매번 새 시드로 새 문제를 만든다
 const FREE='free';
@@ -373,7 +377,8 @@ function render(){
   for(let i=0;i<81;i++){
     const c=cells[i],x=v[i],given=!!S.puzzle[i];
     const bad=x&&(PEERS[i].some(j=>v[j]===x)||(!given&&x!==S.solution[i]));
-    c.className='c'+(given?' g':'')+(i===sel?' sel':sel>=0&&PEERS[sel].includes(i)?' p':'')+(sv&&x===sv&&i!==sel?' s':'')+(bad?' x':'');
+    const H=S.hl;
+    c.className='c'+(given?' g':'')+(i===sel?' sel':H?(H.unit.includes(i)?' p':''):sel>=0&&PEERS[sel].includes(i)?' p':'')+(H&&H.from.includes(i)?' hf':'')+(sv&&x===sv&&i!==sel?' s':'')+(bad?' x':'');
     if(x)c.textContent=x;
     else if(S.notes[i])c.innerHTML='<div class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>`<i class="${sv===d&&S.notes[i]&(1<<d)?'m':''}">${S.notes[i]&(1<<d)?d:''}</i>`).join('')+'</div>';
     else c.textContent='';
@@ -382,6 +387,7 @@ function render(){
   }
   document.querySelectorAll('#pad button').forEach(b=>{const d=+b.dataset.d;b.disabled=counts[d]>=9||S.done});
   $('note').setAttribute('aria-pressed',S.noteMode);
+  $('hx').hidden=!S.hl;if(S.hl)$('hx').innerHTML='<b>힌트</b>'+S.hl.text;
   $('hint').title=`힌트 (H) · ${S.hints}번 남음`;$('hint').disabled=!S.hints||S.done;
   $('err').textContent=S.errs;$('errBox').className=S.errs?'bad':'';
   $('time').textContent=fmt(S.time);
@@ -394,7 +400,7 @@ function render(){
   const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M9.5,16.5l7-4.5l-7-4.5v9ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z':'M9,16h2V8H9v8Zm4,0h2V8H13v8Zm-1,6q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z');
 }
 
-function push(){S.undo.push([S.val.slice(),S.notes.slice()]);if(S.undo.length>200)S.undo.shift()}
+function push(){S.hl=null;S.undo.push([S.val.slice(),S.notes.slice()]);if(S.undo.length>200)S.undo.shift()}
 const solved=()=>S.val.every((x,k)=>x===S.solution[k]);
 function place(i){const d=S.solution[i];S.val[i]=d;S.notes[i]=0;PEERS[i].forEach(j=>S.notes[j]&=~(1<<d))}
 // 다 풀면 판 전체에 물결을 지나가게 한 뒤 완료 화면을 띄운다
@@ -421,18 +427,38 @@ function input(d){
   render();persist();
 }
 function erase(){const i=S.sel;if(busy||i<0||S.done||S.puzzle[i]||(!S.val[i]&&!S.notes[i]))return;push();S.val[i]=0;S.notes[i]=0;render();persist()}
-function undo(){if(busy||!S.undo.length||S.done)return;[S.val,S.notes]=S.undo.pop();render();persist()}
+function undo(){if(busy||!S.undo.length||S.done)return;S.hl=null;[S.val,S.notes]=S.undo.pop();render();persist()}
+// 힌트: 왜 그 숫자인지 설명할 수 있는 칸을 찾는다
+// 순서: 빈칸이 하나 남은 줄(행·열·박스) → 숫자가 들어갈 곳이 한 칸뿐인 박스·행·열 → 들어갈 숫자가 하나뿐인 칸
+const UNAME=['행','열','박스'],JOSA=d=>[2,4,5,9].includes(+d)?'가':'이';
+function why(i){
+  const d=S.solution[i],ok=k=>S.val[k]===S.solution[k],has=(k,x)=>ok(k)&&S.val[k]===x;
+  const blockedBy=(k,x)=>PEERS[k].find(j=>has(j,x));
+  const us=UNITS.map((u,k)=>({u,t:k%3})).filter(o=>o.u.includes(i));
+  for(const {u,t} of us){if(u.every(k=>k===i||ok(k)))return {i,unit:u,from:[],text:`이 ${UNAME[t]}에 빈칸이 하나만 남아서, 빠진 숫자 ${d}${JOSA(d)} 들어가요.`}}
+  for(const {u,t} of [2,0,1].map(t=>us.find(o=>o.t===t))){
+    const others=u.filter(k=>k!==i&&!ok(k)),from=others.map(k=>blockedBy(k,d));
+    if(from.every(j=>j!==undefined))return {i,unit:u,from:[...new Set(from)],text:`이 ${UNAME[t]}에서 ${d}${JOSA(d)} 들어갈 수 있는 칸은 여기뿐이에요. 표시한 ${d} 때문에 다른 빈칸에는 ${d}${JOSA(d)} 들어갈 수 없어요.`};
+  }
+  const seen=new Set(PEERS[i].filter(ok).map(k=>S.val[k]));
+  if(seen.size===8)return {i,unit:PEERS[i],from:[],text:`같은 행·열·박스에 ${[...seen].sort().join(', ')}${JOSA([...seen].sort().pop())} 이미 있어서, 이 칸에 들어갈 수 있는 숫자는 ${d}뿐이에요.`};
+  return null;
+}
 function hint(){
   if(busy||!S.hints||S.done||S.paused)return;
-  let i=S.sel;
-  if(i<0||S.val[i]===S.solution[i]){const left=[...Array(81).keys()].filter(k=>S.val[k]!==S.solution[k]);if(!left.length)return;i=left[Math.random()*left.length|0]}
-  push();S.hints--;S.sel=i;place(i);
-  if(solved()){win();busy=!RM.matches}
+  const left=[...Array(81).keys()].filter(k=>S.val[k]!==S.solution[k]);if(!left.length)return;
+  let h=null,pre='';
+  if(S.sel>=0&&S.val[S.sel]!==S.solution[S.sel]){h=why(S.sel);if(!h)pre='선택한 칸은 아직 바로 알 수 없어서, 지금 확실히 알 수 있는 칸을 알려 드려요. '}
+  if(!h){for(const k of left){h=why(k);if(h)break}}
+  if(!h){const k=S.sel>=0&&S.val[S.sel]!==S.solution[S.sel]?S.sel:left[0];h={i:k,unit:PEERS[k],from:[],text:'기본 규칙만으로는 설명하기 어려운 단계라서, 이 칸의 정답을 알려 드려요.'};pre=''}
+  push();S.hints--;S.sel=h.i;place(h.i);
+  S.hl={unit:h.unit,from:h.from,text:pre+h.text};
+  if(solved()){S.hl=null;win();busy=!RM.matches}
   render();if(S.done)finish();persist();
 }
 function win(){S.done=true;
   if(S.date===FREE){const f=fstat[S.lv]||(fstat[S.lv]={n:0,best:0,sum:0});S.newBest=f.n>0&&S.time<f.best;f.n++;f.sum+=S.time;if(!f.best||S.time<f.best)f.best=S.time;try{localStorage.setItem(FKEY,JSON.stringify(fstat))}catch(e){}}const d=S.date===FREE?today():S.date;plays[d]=(plays[d]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
-function select(i){if(busy)return;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
+function select(i){if(busy)return;S.hl=null;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
 const togglePause=()=>{if(busy||S.done)return;S.paused=!S.paused;render();persist()};
 
 board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
