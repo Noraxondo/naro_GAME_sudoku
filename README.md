@@ -21,3 +21,8 @@
 - 색상표: `design/colors.md`(표), `design/colors.html`(색 견본)
 - 색을 바꿀 때: `tools/colors_gen.js` 의 데이터를 고침 → `node tools/colors_gen.js` 실행 → 색상표 두 개와 `index.html` 의 CSS 변수가 함께 갱신됨
 - 아이콘: Google Material Symbols (Outlined, weight 400, Apache 2.0)
+
+## 글꼴
+- 화면 전체에 Paperlogy (이주임 / PT&, SIL Open Font License 1.1) 사용. Workspace 는 시스템 글꼴을 쓰지만 스도쿠는 예외.
+- `fonts/` 에는 게임에서 쓰는 글자만 남긴 WOFF2 (굵기 400·500·600·700, 각 약 15KB) 와 라이선스 `fonts/OFL.txt`.
+- 화면 문구를 바꾸면 `python3 tools/font_subset.py <Paperlogy TTF 폴더>` 를 다시 실행해야 새 글자가 들어감.
