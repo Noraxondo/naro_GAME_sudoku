@@ -396,7 +396,7 @@ function reveal(got,done){
   if(RM.matches||(!got.length&&!done)){busy=false;flash(got);if(done)render();return}
   const g0=S,ok=()=>S===g0&&V.view==='game';
   busy=true;got.forEach(i=>PEND.add(i));render();
-  const first=450,gap=got.length>6?240:380;
+  const first=800,gap=got.length>6?240:380;
   got.forEach((i,k)=>setTimeout(()=>{if(!ok())return;PEND.delete(i);S.sel=i;render();flash([i])},first+k*gap));
   const end=first+(got.length-1)*gap;
   if(!done){setTimeout(()=>{if(ok()){busy=false;persist()}},end+300);return}
