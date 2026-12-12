@@ -159,7 +159,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </div>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
-  <span class="cnt"><span class="coin"><svg viewBox="22 6 184 240" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg></span><span id="cnt"></span></span>
+  <span class="cnt"><span class="coin"><svg viewBox="12 6 184 240" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg></span><span id="cnt"></span></span>
 </div>
 <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
 <div class="days" id="days"></div>
@@ -273,7 +273,7 @@ const today=()=>ymd(new Date());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dayLabel=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`};
 const keyOf=(date,lv)=>date+'|'+lv;
-const FLAME='<svg viewBox="22 6 184 240" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg>';
+const FLAME='<svg viewBox="12 6 184 240" aria-hidden="true"><use href="#flame" width="216" height="258"/></svg>';
 function persist(){if(!S)return;const {undo,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
 const started=()=>S&&!S.done&&S.val.some((x,i)=>x&&!S.puzzle[i]);
 function blank(date,lv){
