@@ -44,7 +44,6 @@ const groups = [
     { id: 'Y5', hex: '#F5AD02', use: '완료 불꽃 그라데이션 가운데' },
     { id: 'Y6', hex: '#F1C600', use: '완료 불꽃 그라데이션 아래' },
     { id: 'Y7', hex: '#F3DD73', use: '완료 불꽃 속 불꽃' },
-    { id: 'Y8', hex: '#F4DF8B', use: '완료 불꽃 바닥 그림자' },
   ]},
   { g: 'H', name: '기록 히트맵', items: [
     { id: 'H0', hex: '#EFEFEE', ref: 'B3', use: '완료 0회인 날' },
