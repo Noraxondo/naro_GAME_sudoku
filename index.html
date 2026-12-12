@@ -489,6 +489,8 @@ function hint(){
   S.hints--;S.sel=h.i;S.hl={i:h.i,unit:h.unit,lit:h.lit,from:h.from,title:h.title,steps:h.steps,step:-1};persist();tipGo(1);
 }
 function tipGo(k){const H=S.hl;if(!H)return;const n=H.step+k,last=H.steps.length-1;if(n<0)return;if(n>last){closeTip();return}
+  // 마지막 단계에서만 정답이 칸에 들어가 있고, 그 전 단계로 돌아가면 다시 비운다
+  if(H.filled&&n<last){[S.val,S.notes]=S.undo.pop();H.filled=false}
   H.step=n;
   if(n===last&&!H.filled){push();S.hl=H;H.filled=true;place(H.i);
     if(solved()){S.hl=null;win();busy=!RM.matches;render();finish();persist();return}persist()}
