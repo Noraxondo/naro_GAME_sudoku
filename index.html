@@ -6,7 +6,7 @@
 <title>Naro 스도쿠</title>
 <meta name="claude:search" content="날짜별로 매일 새 문제가 나오는 스도쿠 게임. 첫 화면의 월 달력에서 날짜를 고르고, 쉬움·보통·어려움·전문가 중 난이도를 고른 뒤 9×9 판을 푼다. 달력에 완료한 난이도가 점으로 표시된다. 메모, 되돌리기, 힌트, 오류 표시, 타이머를 지원한다. 흰 바탕에 따뜻한 회색 선, 선택한 줄을 노랗게 강조하는 깔끔한 디자인. 한 줄에 한 칸만 남으면 자동으로 채워 준다. Sudoku puzzle, number place.">
 <style>
-/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y2:#B88A00;--y3:#E0AF00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
+/* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y2:#B88A00;--y3:#E0AF00;--h0:#EFEFEE;--h1:#FBEEBF;--h2:#F6DD80;--h3:#F2CC40;--h4:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-6SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -28,15 +28,21 @@ h1{margin:0;font-size:22px;font-weight:700}
 .ib:disabled{opacity:.35;cursor:default;background:none}
 .page{max-width:520px;margin:0 auto;padding:18px 16px 32px}
 .page header{margin-bottom:12px}
-.yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 18px}
-@media(min-width:500px){.yr{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.yr button{height:40px;border-radius:20px;background:var(--b2);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:500;padding:0 4px;white-space:nowrap}
-.yr button:hover:not(:disabled){background:var(--b3)}
-.yr button:disabled{color:var(--t3);cursor:default}
-.yr button.on{background:var(--b4);font-weight:600}
-.yr .pg{width:16px;height:16px;border-radius:50%;flex:none;background:conic-gradient(var(--y1) calc(var(--p)*1%),var(--b4) 0);-webkit-mask:radial-gradient(circle,transparent 4.5px,#000 5px);mask:radial-gradient(circle,transparent 4.5px,#000 5px)}
-.yr .on .pg{background:conic-gradient(var(--y1) calc(var(--p)*1%),var(--b1) 0)}
-.yr .coin{width:16px;height:16px}
+.hm{background:var(--b1);border-radius:14px;box-shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f1a;padding:14px 14px 12px;margin:0 0 18px}
+.hm h3{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.hm h3 span{font-size:13px;font-weight:500;color:var(--t2)}
+.hm h3 b{color:var(--t1);font-weight:600}
+.hs{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.hs::-webkit-scrollbar{display:none}
+.hg{display:grid;grid-auto-flow:column;grid-template-rows:14px repeat(7,13px);grid-auto-columns:13px;gap:3px;width:max-content}
+.hg .ml{font-size:11px;color:var(--t2);line-height:14px;white-space:nowrap;overflow:visible}
+.hg i{border-radius:3px;background:var(--h0);cursor:pointer}
+.hg i.f{background:var(--b2);cursor:default}
+.hg i.e{background:none;cursor:default}
+.hg i[data-v="1"]{background:var(--h1)}.hg i[data-v="2"]{background:var(--h2)}.hg i[data-v="3"]{background:var(--h3)}.hg i[data-v="4"]{background:var(--h4)}
+.hg i.t{box-shadow:0 0 0 1.5px var(--l5)}
+.lg{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;color:var(--t2)}
+.lg i{width:11px;height:11px;border-radius:3px}
+.lg span{margin:0 4px}
 .mon{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
 .mon div{display:flex;align-items:center;gap:2px}
 .mon h2{margin:0 6px 0 0;font-size:19px;font-weight:600}
@@ -133,7 +139,11 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <body>
 <section class="page" id="vCal">
 <header><h1>Naro 스도쿠</h1></header>
-<div class="yr" id="yr" role="group" aria-label="월별 출석"></div>
+<div class="hm">
+  <h3 id="hmTitle"></h3>
+  <div class="hs" id="hs"><div class="hg" id="hg" aria-label="날짜별 완료 기록"></div></div>
+  <div class="lg"><span>적음</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><span>많음</span></div>
+</div>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
   <span class="cnt"><span class="coin"><svg viewBox="0 0 24 24"><path d="M12,17.27L18.18,21l-1.64-7.03L22,9.24l-7.19-0.61L12,2L9.19,8.63L2,9.24l5.46,4.73L5.82,21Z"/></svg></span><span id="cnt"></span></span>
@@ -286,12 +296,25 @@ function renderCal(){
   }
   $('days').innerHTML=h;
   $('cnt').textContent=`${done}/${n}`;
-  $('yr').innerHTML=[...Array(12)].map((_,m)=>{
-    const dn=new Date(V.y,m+1,0).getDate(),fut=V.y>now.getFullYear()||(V.y===now.getFullYear()&&m>now.getMonth());
-    let c=0;if(!fut)for(let d=1;d<=dn;d++){const s=ymd(new Date(V.y,m,d));if(LV.some((_,i)=>status(s,i)===2))c++}
-    const mark=c>=dn?`<span class="coin">${STAR}</span>`:`<span class="pg" style="--p:${Math.round(c/dn*100)}"></span>`;
-    return `<button data-m="${m}" class="${m===V.m?'on':''}"${fut?' disabled':''} aria-label="${m+1}월 ${c}/${dn}">${m+1}월${fut?'':mark}</button>`}).join('');
+  renderHeat();
   $('play').disabled=!V.sel||V.sel>t;
+}
+function renderHeat(){
+  const y=V.y,t=today(),jan1=new Date(y,0,1),start=new Date(y,0,1-jan1.getDay()),end=new Date(y,11,31);
+  let h='',col=0,days=0,lastM=-1,cur=null;
+  for(let d=new Date(start);d<=end||d.getDay()!==0;d.setDate(d.getDate()+1)){
+    if(d.getDay()===0){const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+6);const mm=m.getFullYear()===y?m.getMonth():-1;
+      h+=`<span class="ml">${mm>=0&&mm!==lastM&&new Date(y,mm,1)<=m?(lastM=mm,(mm+1)+'월'):''}</span>`;col++}
+    const s=ymd(d);
+    if(d.getFullYear()!==y){h+='<i class="e"></i>';continue}
+    if(s>t){h+='<i class="f"></i>';continue}
+    const v=LV.filter((_,i)=>status(s,i)===2).length;if(v)days++;
+    if(s===t)cur=col;
+    h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getMonth()+1}월 ${d.getDate()}일 · ${v}개 완료"></i>`;
+  }
+  $('hg').innerHTML=h;
+  $('hmTitle').innerHTML=`${y}년 기록<span><b>${days}</b>일 완료</span>`;
+  const hs=$('hs');requestAnimationFrame(()=>{hs.scrollLeft=cur!=null?Math.max(0,cur*16-hs.clientWidth+48):hs.scrollWidth});
 }
 function renderLv(){
   $('lvTitle').textContent=dayLabel(V.date);
@@ -371,7 +394,7 @@ const togglePause=()=>{if(S.done)return;S.paused=!S.paused;render();persist()};
 board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(V.sel===b.dataset.d)openLv(V.sel);else{V.sel=b.dataset.d;renderCal()}});
-$('yr').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){V.m=+b.dataset.m;renderCal()}});
+$('hg').addEventListener('click',e=>{const c=e.target.closest('i[data-d]');if(!c)return;const d=parse(c.dataset.d);V.y=d.getFullYear();V.m=d.getMonth();V.sel=c.dataset.d;renderCal()});
 $('play').onclick=()=>{if(V.sel)openLv(V.sel)};
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openGame(V.date,+b.dataset.l)});
 $('mPrev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
