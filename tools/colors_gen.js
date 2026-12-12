@@ -38,7 +38,7 @@ const groups = [
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
   ]},
   { g: 'Y', name: '노랑', items: [
-    { id: 'Y1', hex: '#EDBB00', use: '칸 강조의 기준 노랑 (G3·G4 는 이 색을 흰색과 섞어 만듦)' },
+    { id: 'Y1', hex: '#EDBB00', use: '칸 강조의 기준 노랑 (G3·G4 는 이 색을 흰색과 섞어 만듦), 달력의 완료 점' },
   ]},
   { g: 'L', name: '선', items: [
     { id: 'L1', hex: '#F2F1EF', use: '테두리, 구분선, 보조 버튼 테두리' },
@@ -55,8 +55,9 @@ const groups = [
     { id: 'K3', hex: '#FFFFFF', use: '보조 버튼, 숫자 키, 도구 키 (흰 바탕 + L1 테두리 + T1 글자)' },
   ]},
   { g: 'R', name: '빨강', items: [
-    { id: 'R1', hex: '#FF4C4B', use: '브랜드 빨강: 진행 중인 게임 버리기 버튼' },
+    { id: 'R1', hex: '#FF4C4B', use: '브랜드 빨강: 달력의 오늘, 처음부터 다시 하기 확인 버튼' },
     { id: 'R3', hex: '#FFEDED', use: '빨강 연한 바탕' },
+    { id: 'R4', hex: '#FF8281', use: '달력의 주말·공휴일 날짜' },
   ]},
   { g: 'F', name: '포커스', items: [
     { id: 'F1', hex: '#ABAAA7', use: '키보드 포커스 테두리' },
