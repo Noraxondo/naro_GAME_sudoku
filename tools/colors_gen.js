@@ -26,16 +26,19 @@ const groups = [
   ]},
   { g: 'N', name: '숫자', items: [
     { id: 'N1', hex: '#2C2C2B', ref: 'T1', use: '문제에 주어진 숫자' },
-    { id: 'N2', hex: '#CB912F', use: '직접 채운 숫자 (Notion 노랑)' },
+    { id: 'N2', hex: '#787774', use: '직접 채운 숫자 (회색, N1 보다 연하게)' },
     { id: 'N3', hex: '#FF4C4B', ref: 'R1', use: '틀린 숫자' },
     { id: 'N4', hex: '#A19E99', ref: 'T2', use: '메모 작은 숫자' },
   ]},
   { g: 'G', name: '칸', items: [
     { id: 'G1', hex: '#FFFFFF', ref: 'B1', use: '보통 칸' },
-    { id: 'G2', hex: '#EFEFEE', ref: 'B3', use: '선택한 칸과 같은 행·열·박스 강조' },
-    { id: 'G3', mix: ['#CB912F', 0.22], ref: 'N2 22%', use: '선택한 칸과 같은 숫자 (노랑 연한 바탕)' },
-    { id: 'G4', mix: ['#CB912F', 0.40], ref: 'N2 40%', use: '선택한 칸 (노랑, 가장 진하게)' },
+    { id: 'G2', mix: ['#FFCC00', 0.20], ref: 'Y1 20%', use: '선택한 칸과 같은 행·열·박스 강조 (노랑)' },
+    { id: 'G3', mix: ['#FFCC00', 0.45], ref: 'Y1 45%', use: '선택한 칸과 같은 숫자 (노랑, G2 보다 진하게)' },
+    { id: 'G4', mix: ['#FFCC00', 0.75], ref: 'Y1 75%', use: '선택한 칸 (노랑, 가장 진하게)' },
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
+  ]},
+  { g: 'Y', name: '노랑', items: [
+    { id: 'Y1', hex: '#FFCC00', use: '칸 강조의 기준 노랑 (G2·G3·G4 는 이 색을 흰색과 섞어 만듦)' },
   ]},
   { g: 'L', name: '선', items: [
     { id: 'L1', hex: '#F2F1EF', use: '테두리, 구분선, 보조 버튼 테두리' },
