@@ -114,13 +114,17 @@ button.sec.freeb{display:block;width:100%;height:44px;margin-top:10px;border-rad
 .n i.m{color:var(--n2);font-weight:600}
 .veil{position:absolute;inset:0;display:none;place-items:center;background:#ffffffd9;border-radius:12px}
 .veil.on{display:grid}
-.c.dm{background:var(--b3);color:var(--t2)}.c.dm.g{color:var(--t2)}
-.c.hf{background:var(--g3);box-shadow:inset 0 0 0 2.5px var(--y4)}
-.c.sel.tg{box-shadow:inset 0 0 0 2.5px var(--y4)}
+.c.dm{background:var(--b4);color:var(--t2)}.c.dm.g{color:var(--t2)}
+.c.lt{background:var(--h1)}
+.c.hf{background:var(--g4)}
+.c.tg{background:var(--g1)}
+.gh{color:var(--y4);opacity:.55}
+.frame{position:absolute;border:3px solid var(--y4);border-radius:8px;pointer-events:none;z-index:1}
+.frame[hidden]{display:none}
 .tip{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(400px,calc(100% - 24px));background:var(--b1);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px 12px;z-index:4;text-align:center}
 .tip[hidden]{display:none}
 .tip h2{margin:0 32px 8px;font-size:17px;font-weight:600}
-.tip p{margin:0 0 14px;min-height:64px;font-size:14px;line-height:1.65;color:var(--t1);text-align:left}
+.tip p{margin:0 0 14px;min-height:64px;font-size:14px;line-height:1.65;color:var(--t1);text-align:center;text-wrap:balance}
 .tip p em{font-style:normal;font-weight:600;color:var(--y4)}
 #tClose{position:absolute;top:12px;right:12px}
 .tnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid var(--l1);padding-top:10px}
@@ -210,6 +214,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 
 <div class="wrap">
   <div id="board" role="grid" aria-label="스도쿠 판"></div>
+  <div class="frame" id="frame" hidden></div>
   <div class="veil" id="veil">
     <div class="card">
       <h2 id="vTitle">일시정지</h2>
@@ -392,9 +397,10 @@ function render(){
   for(let i=0;i<81;i++){
     const c=cells[i],x=v[i],given=!!S.puzzle[i];
     const bad=x&&(PEERS[i].some(j=>v[j]===x)||(!given&&x!==S.solution[i]));
-    const H=S.hl,F=H&&H.step>=1&&H.from.includes(i);
-    c.className='c'+(given?' g':'')+(i===sel?' sel'+(H?' tg':''):H?(H.unit.includes(i)||F?'':' dm'):sel>=0&&PEERS[sel].includes(i)?' p':'')+(F?' hf':'')+(sv&&x===sv&&i!==sel&&!H?' s':'')+(bad?' x':'');
-    if(x)c.textContent=x;
+    const H=S.hl;
+    c.className='c'+(given?' g':'')+(H?(i===H.i?' tg':H.from.includes(i)?' hf':H.lit.includes(i)?' lt':' dm'):(i===sel?' sel':sel>=0&&PEERS[sel].includes(i)?' p':'')+(sv&&x===sv&&i!==sel?' s':''))+(bad?' x':'');
+    if(H&&i===H.i&&!x&&H.step===H.steps.length-1)c.innerHTML=`<span class="gh">${S.solution[i]}</span>`;
+    else if(x)c.textContent=x;
     else if(S.notes[i])c.innerHTML='<div class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>`<i class="${sv===d&&S.notes[i]&(1<<d)?'m':''}">${S.notes[i]&(1<<d)?d:''}</i>`).join('')+'</div>';
     else c.textContent='';
     c.setAttribute('aria-label',`${row(i)+1}행 ${col(i)+1}열 ${x||'빈 칸'}`);
@@ -402,11 +408,11 @@ function render(){
   }
   document.querySelectorAll('#pad button').forEach(b=>{const d=+b.dataset.d;b.disabled=counts[d]>=9||S.done});
   $('note').setAttribute('aria-pressed',S.noteMode);
-  const H=S.hl;$('tip').hidden=!H||S.paused;
+  const H=S.hl;$('tip').hidden=!H||S.paused;frame(H);
   if(H){const n=H.steps.length,last=H.step===n-1;$('tTitle').textContent=H.title;$('tText').innerHTML=H.steps[H.step];
     $('tDots').innerHTML=n>1?H.steps.map((_,k)=>`<i class="${k===H.step?'on':''}"></i>`).join(''):'';
-    $('tPrev').style.visibility=H.step>0&&!last?'':'hidden';
-    const b=$('tNext');if(last){b.className='pri';b.textContent='확인';b.setAttribute('aria-label','확인')}else{b.className='ib';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg>';b.setAttribute('aria-label','다음')}}
+    $('tPrev').style.visibility=H.step>0?'':'hidden';
+    const b=$('tNext');if(last){b.className='pri';b.textContent='입력하기';b.setAttribute('aria-label','입력하기')}else{b.className='ib';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg>';b.setAttribute('aria-label','다음')}}
   $('hint').title=`힌트 (H) · ${S.hints}번 남음`;$('hint').disabled=!S.hints||S.done;
   $('err').textContent=S.errs;$('errBox').className=S.errs?'bad':'';
   $('time').textContent=fmt(S.time);
@@ -449,47 +455,54 @@ function erase(){const i=S.sel;if(busy||i<0||S.done||S.puzzle[i]||(!S.val[i]&&!S
 function undo(){if(busy||!S.undo.length||S.done)return;S.hl=null;[S.val,S.notes]=S.undo.pop();render();persist()}
 // 힌트: 왜 그 숫자인지 설명할 수 있는 칸을 찾는다
 // 순서: 빈칸이 하나 남은 줄(행·열·박스) → 숫자가 들어갈 곳이 한 칸뿐인 박스·행·열 → 들어갈 숫자가 하나뿐인 칸
-const UNAME=['행','열','박스'],BAT=d=>![2,4,5,9].includes(+d),JOSA=d=>BAT(d)?'이':'가',EUL=t=>t===2?'를':'을',IDA=d=>BAT(d)?'이에요':'예요';
+const UNAME=['행','열','박스'],BAT=d=>![2,4,5,9].includes(+d),JOSA=d=>BAT(d)?'이':'가',EUL=t=>t===2?'를':'을';
+const LINE=i=>[UNITS[Math.floor(i/9)*3],UNITS[(i%9)*3+1],UNITS[(Math.floor(i/27)*3+Math.floor(i%9/3))*3+2]];
 function why(i){
   const d=S.solution[i],ok=k=>S.val[k]===S.solution[k],has=(k,x)=>ok(k)&&S.val[k]===x;
-  const blockedBy=(k,x)=>PEERS[k].find(j=>has(j,x));
   const us=UNITS.map((u,k)=>({u,t:k%3})).filter(o=>o.u.includes(i));
-  for(const {u,t} of us){if(u.every(k=>k===i||ok(k)))return {i,d,unit:u,from:[],title:'마지막 남은 칸',
+  for(const {u,t} of us){if(u.every(k=>k===i||ok(k)))return {i,d,unit:u,lit:u,from:[],title:'마지막 남은 칸',
     s1:`이 칸과 표시한 <em>${UNAME[t]}</em>${EUL(t)} 잘 보세요.`,
-    s2:`이 ${UNAME[t]}에는 빈칸이 하나만 남았어요. 1부터 9 중에서 아직 없는 숫자가 하나 있어요.`}}
+    s2:`이 ${UNAME[t]}에는 빈칸이 하나만 남았어요. 1부터 9 중에서 빠진 숫자가 바로 정답이에요.`}}
   for(const {u,t} of [2,0,1].map(t=>us.find(o=>o.t===t))){
-    const others=u.filter(k=>k!==i&&!ok(k)),from=others.map(k=>blockedBy(k,d));
-    if(from.every(j=>j!==undefined))return {i,d,unit:u,from:[...new Set(from)],title:'한 곳만 남은 자리',
-      s1:`이 칸과 표시한 <em>${UNAME[t]}</em>${EUL(t)} 잘 보세요. 이 ${UNAME[t]}에는 아직 <em>${d}</em>${JOSA(d)} 없어요.`,
-      s2:`표시한 <em>${d}</em> 때문에 이 ${UNAME[t]}의 다른 빈칸에는 ${d}${JOSA(d)} 들어갈 수 없어요. ${d}${JOSA(d)} 들어갈 수 있는 곳은 여기뿐이에요.`};
+    // 다른 빈칸마다 막고 있는 d와, 그 d에서 뻗어 나온 줄(행·열·박스)
+    const ways=u.filter(k=>k!==i&&!ok(k)).map(k=>{const [r,c,bx]=LINE(k);for(const L of [r,c,bx]){const j=L.find(x=>has(x,d));if(j!==undefined)return {j,L:L===r?LINE(j)[0]:L===c?LINE(j)[1]:LINE(j)[2]}}return null});
+    if(ways.every(Boolean))return {i,d,unit:u,lit:[...new Set([...u,...ways.flatMap(w=>w.L)])],from:[...new Set(ways.map(w=>w.j))],title:'한 곳만 남은 자리',
+      s1:`이 칸과 강조된 영역을 잘 보세요.`,
+      s2:`이 ${UNAME[t]}에서 <em>${d}</em>${JOSA(d)} 들어갈 수 있는 칸은 여기 하나뿐이에요. 다른 빈칸은 표시한 ${d} 때문에 막혀 있어요.`};
   }
   const seen=[...new Set(PEERS[i].filter(ok).map(k=>S.val[k]))].sort();
-  if(seen.length===8)return {i,d,unit:PEERS[i],from:seen.map(x=>PEERS[i].find(k=>has(k,x))),title:'숫자 하나만 남은 칸',
-    s1:`이 칸과 같은 <em>행·열·박스</em>를 잘 보세요.`,
-    s2:`표시한 칸에 ${seen.join(', ')}${JOSA(seen[7])} 이미 있어요. 이 칸에 들어갈 수 있는 숫자는 하나뿐이에요.`};
+  if(seen.length===8)return {i,d,unit:[i],lit:PEERS[i],from:seen.map(x=>PEERS[i].find(k=>has(k,x))),title:'숫자 하나만 남은 칸',
+    s1:`이 칸과 강조된 행·열·박스를 잘 보세요.`,
+    s2:`표시한 칸에 ${seen.join(', ')}${JOSA(seen[7])} 이미 있어서, 이 칸에 들어갈 수 있는 숫자는 하나뿐이에요.`};
   return null;
 }
+const ANS=d=>`그래서 이 칸에는 반드시 <em>${d}</em>${JOSA(d)} 들어가요.`;
 function hint(){
-  if(busy||!S.hints||S.done||S.paused)return;
+  if(busy||S.done||S.paused)return;
   if(S.hl){closeTip();return}
+  if(!S.hints)return;
   const left=[...Array(81).keys()].filter(k=>S.val[k]!==S.solution[k]);if(!left.length)return;
   const cur=S.sel>=0&&S.val[S.sel]!==S.solution[S.sel];
   let h=cur?why(S.sel):null,pre=cur&&!h?'선택한 칸은 아직 바로 알 수 없어서, 지금 확실히 알 수 있는 칸을 알려 드려요. ':'';
   if(!h){for(const k of left){h=why(k);if(h)break}}
-  if(!h){const k=cur?S.sel:left[0];S.sel=k;S.hl={i:k,unit:PEERS[k],from:[],title:'정답 공개',step:0,steps:[]};reveal('기본 규칙만으로는 설명하기 어려운 단계라서, 이 칸의 정답을 바로 알려 드려요.');return}
-  S.sel=h.i;S.hl={i:h.i,unit:h.unit,from:h.from,title:h.title,step:0,steps:[pre+h.s1,h.s2,'']};
-  render();
+  if(!h){const k=cur?S.sel:left[0],d=S.solution[k];h={i:k,unit:[k],lit:[],from:[],title:'정답 공개',steps:['기본 규칙만으로는 설명하기 어려운 단계예요. '+ANS(d)]}}
+  else h.steps=[pre+h.s1,h.s2,ANS(h.d)];
+  S.sel=h.i;S.hl={i:h.i,unit:h.unit,lit:h.lit,from:h.from,title:h.title,steps:h.steps,step:-1};tipGo(1);
 }
-// 마지막 단계에서 정답을 넣고 힌트 1회를 쓴다
-function reveal(t){const H=S.hl,d=S.solution[H.i];
-  H.steps[H.steps.length?2:0]=t||`그래서 이 칸의 정답은 <em>${d}</em>${IDA(d)}.`;H.step=H.steps.length-1;
-  push();S.hl=H;S.hints--;place(H.i);
-  if(solved()){S.hl=null;win();busy=!RM.matches}
-  render();if(S.done)finish();persist();
-}
-function tipGo(k){const H=S.hl;if(!H)return;const n=H.step+k;if(n<0)return;if(n>=H.steps.length){closeTip();return}
-  if(n===H.steps.length-1){reveal();return}H.step=n;render()}
+// 정답이 보이는 마지막 단계에 들어갈 때 힌트 1회를 쓴다
+function tipGo(k){const H=S.hl;if(!H)return;const n=H.step+k,last=H.steps.length-1;if(n<0)return;
+  if(n>last){fill();return}
+  H.step=n;if(n===last&&!H.paid){H.paid=true;S.hints--;persist()}render()}
+function fill(){const i=S.hl.i;push();place(i);
+  if(solved()){win();busy=!RM.matches}
+  render();if(S.done)finish();else cells[i].focus({preventScroll:true});persist()}
 function closeTip(){if(!S.hl)return;S.hl=null;render();if(S.sel>=0)cells[S.sel].focus({preventScroll:true})}
+// 강조할 줄(행·열·박스)에 테두리를 그린다
+function frame(H){const f=$('frame');if(!H||S.paused||H.step<1&&H.steps.length>1){f.hidden=true;return}
+  const w=$('board').parentNode.getBoundingClientRect(),r=H.unit.map(k=>cells[k].getBoundingClientRect());
+  const L=Math.min(...r.map(x=>x.left)),T=Math.min(...r.map(x=>x.top)),Rr=Math.max(...r.map(x=>x.right)),B=Math.max(...r.map(x=>x.bottom));
+  Object.assign(f.style,{left:L-w.left-3+'px',top:T-w.top-3+'px',width:Rr-L+6+'px',height:B-T+6+'px'});f.hidden=false}
+addEventListener('resize',()=>{if(S&&S.hl)frame(S.hl)});
 const togglePause=()=>{if(busy||S.done)return;S.paused=!S.paused;render();persist()};
 
 board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
