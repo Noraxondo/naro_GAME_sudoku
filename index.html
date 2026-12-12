@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Naro 스도쿠">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="claude:search" content="날짜별로 매일 새 문제가 나오는 스도쿠 게임. 첫 화면의 월 달력에서 날짜를 고르고, 쉬움·보통·어려움·전문가 중 난이도를 고른 뒤 9×9 판을 푼다. 달력에 완료한 난이도가 점으로 표시된다. 메모, 되돌리기, 힌트, 오류 표시, 타이머를 지원한다. 흰 바탕에 따뜻한 회색 선, 선택한 줄을 노랗게 강조하는 깔끔한 디자인. 한 줄에 한 칸만 남으면 자동으로 채워 준다. Sudoku puzzle, number place.">
+<meta name="claude:search" content="날짜별로 매일 새 문제가 나오는 스도쿠 게임. 첫 화면의 월 달력에서 날짜를 고르고, 쉬움·보통·어려움·전문가 중 난이도를 고른 뒤 9×9 판을 푼다. 완료한 날은 달력에 별 동전으로, 위쪽 연간 기록에 노란 칸으로 표시된다. 오늘을 완료하면 지난 날짜를 보충할 수 있다. 메모, 되돌리기, 힌트, 오류 표시, 타이머를 지원한다. 흰 바탕에 따뜻한 회색 선, 선택한 줄을 노랗게 강조하는 깔끔한 디자인. Sudoku puzzle, number place.">
 <style>
 /* colors:start */:root{--t1:#2C2C2B;--t2:#A19E99;--t3:#C4C3BE;--t6:#FFFFFF;--b1:#FFFFFF;--b2:#F9F8F7;--b3:#EFEFEE;--b4:#E6E5E4;--n1:#2C2C2B;--n2:#787774;--n3:#FF4C4B;--n4:#A19E99;--g1:#FFFFFF;--g2:#EFEFEE;--g3:#F7E08C;--g4:#F2CC40;--g5:#FFEDED;--y1:#EDBB00;--y2:#B88A00;--y3:#E0AF00;--h0:#EFEFEE;--h1:#FBF1CC;--h2:#F8E499;--h3:#F4D666;--h4:#F1C933;--h5:#EDBB00;--l1:#F2F1EF;--l4:#D3D2CE;--l5:#55534F;--i1:#8E8B86;--i3:#55534F;--k1:#37352F;--k2:#55534F;--k3:#FFFFFF;--r1:#FF4C4B;--r3:#FFEDED;--r4:#FF8281;--f1:#ABAAA7;--f2:#F2F2F2}/* colors:end */
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -95,12 +95,9 @@ h1{margin:0;font-size:22px;font-weight:700}
 .wrap{position:relative;aspect-ratio:1;width:100%;max-width:520px;justify-self:center}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));width:100%;height:100%;background:var(--g1);border:2px solid var(--l5);border-radius:12px;overflow:hidden;user-select:none;touch-action:manipulation}
 .c{position:relative;display:grid;place-items:center;border-right:1px solid var(--l4);border-bottom:1px solid var(--l4);font-size:clamp(20px,5.8vw,30px);font-weight:500;color:var(--n2);cursor:pointer;outline:none}
-.c.auto{animation:auto .9s ease-out}
-@keyframes auto{0%{background:var(--g4)}}
-.c.pend{color:transparent!important}
 .c.wave{animation:wave .8s ease-out}
 @keyframes wave{25%{background:var(--g3)}}
-@media(prefers-reduced-motion:reduce){.c.auto,.c.wave{animation:none}}
+@media(prefers-reduced-motion:reduce){.c.wave{animation:none}}
 .c:nth-child(9n){border-right:0}.c:nth-child(n+73){border-bottom:0}
 .c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--l5)}
 .c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--l5)}
@@ -203,7 +200,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
   <div class="foot">
     <button class="sec" id="new">처음부터</button>
   </div>
-  <p class="keys">키보드: 방향키 이동, 1–9 입력, Delete 지우기, N 메모, H 힌트, ⌘Z 되돌리기, Esc 선택 해제. 행·열·박스에 한 칸만 남으면 자동으로 채워집니다.</p>
+  <p class="keys">키보드: 방향키 이동, 1–9 입력, Delete 지우기, N 메모, H 힌트, ⌘Z 되돌리기, Esc 선택 해제.</p>
 </aside>
 </main>
 
@@ -283,7 +280,7 @@ function show(view){V.view=view;$('vCal').hidden=view!=='cal';$('vLv').hidden=vi
 function openCal(){S=null;show('cal');renderCal()}
 function openLv(date){V.date=date;V.sel=date;S=null;show('lv');renderLv()}
 function openGame(date,lv){
-  busy=false;PEND.clear();
+  busy=false;
   const g=games[keyOf(date,lv)];
   S=g?Object.assign({undo:[],noteMode:false},g):blank(date,lv);
   V.date=date;$('gTitle').textContent=`${parse(date).getMonth()+1}월 ${parse(date).getDate()}일 · ${LV[lv].t}`;
@@ -347,7 +344,7 @@ function render(){
   const v=S.val,sel=S.sel,sv=sel>=0?v[sel]:0;
   const counts=Array(10).fill(0);v.forEach(x=>x&&counts[x]++);
   for(let i=0;i<81;i++){
-    const c=cells[i],x=PEND.has(i)?0:v[i],given=!!S.puzzle[i];
+    const c=cells[i],x=v[i],given=!!S.puzzle[i];
     const bad=x&&(PEERS[i].some(j=>v[j]===x)||(!given&&x!==S.solution[i]));
     c.className='c'+(given?' g':'')+(i===sel?' sel':sel>=0&&PEERS[sel].includes(i)?' p':'')+(sv&&x===sv&&i!==sel?' s':'')+(bad?' x':'');
     if(x)c.textContent=x;
@@ -372,36 +369,15 @@ function render(){
 function push(){S.undo.push([S.val.slice(),S.notes.slice()]);if(S.undo.length>200)S.undo.shift()}
 const solved=()=>S.val.every((x,k)=>x===S.solution[k]);
 function place(i){const d=S.solution[i];S.val[i]=d;S.notes[i]=0;PEERS[i].forEach(j=>S.notes[j]&=~(1<<d))}
-// 같은 줄·열·박스에 빈칸이 하나만 남고 나머지 8칸이 모두 맞으면 자동으로 채운다
-// 한 번에 여러 칸이 생기면 박스 → 열 → 행 순서, 새로 채운 칸 때문에 또 생기면 다음 차례로 이어진다
-const UORD=[2,1,0].flatMap(t=>UNITS.filter((_,k)=>k%3===t));
-function autofill(){
-  const got=[];
-  for(;;){
-    const wave=[];
-    for(const u of UORD){
-      const left=u.filter(i=>S.val[i]!==S.solution[i]);
-      if(left.length===1&&!S.val[left[0]]&&!wave.includes(left[0]))wave.push(left[0]);
-    }
-    if(!wave.length)return got;
-    wave.forEach(i=>{place(i);got.push(i)});
-  }
-}
-function flash(list){for(const i of list){cells[i].classList.remove('auto');void cells[i].offsetWidth;cells[i].classList.add('auto')}}
-// 자동 채움을 한 칸씩 보여 주고, 다 풀었으면 판 전체에 물결을 지나가게 한 뒤 완료 화면을 띄운다
+// 다 풀면 판 전체에 물결을 지나가게 한 뒤 완료 화면을 띄운다
 let busy=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const PEND=new Set();
-function reveal(got,done){
-  if(RM.matches||(!got.length&&!done)){busy=false;flash(got);if(done)render();return}
+function finish(){
+  if(RM.matches){busy=false;render();return}
   const g0=S,ok=()=>S===g0&&V.view==='game';
-  busy=true;got.forEach(i=>PEND.add(i));render();
-  const first=800,gap=got.length>6?240:380;
-  got.forEach((i,k)=>setTimeout(()=>{if(!ok())return;PEND.delete(i);S.sel=i;render();flash([i])},first+k*gap));
-  const end=first+(got.length-1)*gap;
-  if(!done){setTimeout(()=>{if(ok()){busy=false;persist()}},end+300);return}
-  setTimeout(()=>{if(!ok())return;S.sel=-1;render();for(let i=0;i<81;i++){const c=cells[i];setTimeout(()=>{c.classList.remove('wave','auto');void c.offsetWidth;c.classList.add('wave')},(row(i)+col(i))*45)}},end+650);
-  setTimeout(()=>{if(ok()){busy=false;render()}},end+650+16*45+900);
+  busy=true;
+  setTimeout(()=>{if(!ok())return;S.sel=-1;render();for(let i=0;i<81;i++){const c=cells[i];setTimeout(()=>{c.classList.remove('wave');void c.offsetWidth;c.classList.add('wave')},(row(i)+col(i))*45)}},350);
+  setTimeout(()=>{if(ok()){busy=false;render()}},350+16*45+900);
 }
 function input(d){
   const i=S.sel;if(busy||i<0||S.done||S.paused||S.puzzle[i])return;
@@ -409,11 +385,10 @@ function input(d){
   else{
     if(S.val[i]===d)return;
     push();S.val[i]=d;S.notes[i]=0;
-    let got=[];
     if(d!==S.solution[i])S.errs++;
-    else{PEERS[i].forEach(j=>S.notes[j]&=~(1<<d));got=autofill()}
-    if(solved())win();
-    busy=!RM.matches&&!!(got.length||S.done);render();reveal(got,S.done);persist();return;
+    else PEERS[i].forEach(j=>S.notes[j]&=~(1<<d));
+    if(solved()){win();busy=!RM.matches}
+    render();if(S.done)finish();persist();return;
   }
   render();persist();
 }
@@ -423,9 +398,9 @@ function hint(){
   if(busy||!S.hints||S.done||S.paused)return;
   let i=S.sel;
   if(i<0||S.val[i]===S.solution[i]){const left=[...Array(81).keys()].filter(k=>S.val[k]!==S.solution[k]);if(!left.length)return;i=left[Math.random()*left.length|0]}
-  push();S.hints--;S.sel=i;place(i);const got=autofill();
-  if(solved())win();
-  busy=!RM.matches&&!!(got.length||S.done);render();reveal(got,S.done);persist();
+  push();S.hints--;S.sel=i;place(i);
+  if(solved()){win();busy=!RM.matches}
+  render();if(S.done)finish();persist();
 }
 function win(){S.done=true;plays[V.date]=(plays[V.date]||0)+1;try{localStorage.setItem(LKEY,JSON.stringify(plays))}catch(e){}}
 function select(i){if(busy)return;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
