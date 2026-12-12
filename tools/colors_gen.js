@@ -33,8 +33,8 @@ const groups = [
   { g: 'G', name: '칸', items: [
     { id: 'G1', hex: '#FFFFFF', ref: 'B1', use: '보통 칸' },
     { id: 'G2', hex: '#EFEFEE', ref: 'B3', use: '선택한 칸과 같은 행·열·박스 강조' },
-    { id: 'G3', hex: '#E3E2DF', use: '선택한 칸과 같은 숫자 (G2 보다 진하게)' },
-    { id: 'G4', hex: '#D5D4D0', use: '선택한 칸 (가장 진하게)' },
+    { id: 'G3', mix: ['#CB912F', 0.22], ref: 'N2 22%', use: '선택한 칸과 같은 숫자 (노랑 연한 바탕)' },
+    { id: 'G4', mix: ['#CB912F', 0.40], ref: 'N2 40%', use: '선택한 칸 (노랑, 가장 진하게)' },
     { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
   ]},
   { g: 'L', name: '선', items: [
