@@ -1,0 +1,96 @@
+// 색상표 생성 스크립트: 이 데이터 하나에서 design/colors.md, design/colors.html 을 만들고
+// index.html 의 /* colors:start */ ~ /* colors:end */ 사이 CSS 변수도 갱신한다.
+// 사용: node tools/colors_gen.js
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+
+// mix: [기준 hex, 비율] → 흰색과 섞은 실색으로 고정 (투명색 쓰지 않음)
+const mixWhite = (hex, p) => '#' + [1, 3, 5].map(i => {
+  const c = parseInt(hex.slice(i, i + 2), 16);
+  return Math.round(255 - (255 - c) * p).toString(16).padStart(2, '0');
+}).join('').toUpperCase();
+
+const groups = [
+  { g: 'T', name: '글자', items: [
+    { id: 'T1', hex: '#2C2C2B', use: '본문, 제목' },
+    { id: 'T2', hex: '#A19E99', use: '보조 작은 글자, 시간·실수 라벨, 남은 개수' },
+    { id: 'T3', hex: '#C4C3BE', use: '다 쓴 숫자 키' },
+    { id: 'T6', hex: '#FFFFFF', use: '진한 버튼 위 글자' },
+  ]},
+  { g: 'B', name: '바탕', items: [
+    { id: 'B1', hex: '#FFFFFF', use: '페이지, 카드, 대화상자' },
+    { id: 'B2', hex: '#F9F8F7', use: '기본 회색: 난이도 선택 바탕' },
+    { id: 'B3', hex: '#EFEFEE', use: '마우스 올림' },
+    { id: 'B4', hex: '#E6E5E4', use: '선택 / 누름 (B5 와 같은 색)' },
+  ]},
+  { g: 'N', name: '숫자', items: [
+    { id: 'N1', hex: '#2C2C2B', ref: 'T1', use: '문제에 주어진 숫자' },
+    { id: 'N2', hex: '#337EA9', use: '직접 채운 숫자' },
+    { id: 'N3', hex: '#FF4C4B', ref: 'R1', use: '틀린 숫자' },
+    { id: 'N4', hex: '#A19E99', ref: 'T2', use: '메모 작은 숫자' },
+  ]},
+  { g: 'G', name: '칸', items: [
+    { id: 'G1', hex: '#FFFFFF', ref: 'B1', use: '보통 칸' },
+    { id: 'G2', hex: '#F9F8F7', ref: 'B2', use: '같은 행·열·박스 강조' },
+    { id: 'G3', mix: ['#337EA9', 0.10], ref: 'N2 10%', use: '선택한 칸과 같은 숫자' },
+    { id: 'G4', hex: '#E6E5E4', ref: 'B4', use: '선택한 칸' },
+    { id: 'G5', hex: '#FFEDED', ref: 'R3', use: '충돌하는 칸' },
+  ]},
+  { g: 'L', name: '선', items: [
+    { id: 'L1', hex: '#F2F1EF', use: '테두리, 구분선, 보조 버튼 테두리' },
+    { id: 'L4', hex: '#E6E5E4', use: '판의 가는 선 (칸 사이)' },
+    { id: 'L5', hex: '#55534F', ref: 'L2', use: '판의 굵은 선 (박스 경계, 바깥 테두리)' },
+  ]},
+  { g: 'I', name: '아이콘', items: [
+    { id: 'I1', hex: '#8E8B86', use: '보통 아이콘' },
+    { id: 'I3', hex: '#55534F', use: '선택된 도구 아이콘 (메모 켜짐)' },
+  ]},
+  { g: 'K', name: '버튼', items: [
+    { id: 'K1', hex: '#37352F', use: '주 버튼 (새 게임, 계속, 다시 하기)' },
+    { id: 'K2', hex: '#55534F', use: '주 버튼 마우스 올림' },
+    { id: 'K3', hex: '#FFFFFF', use: '보조 버튼, 숫자 키, 도구 키 (흰 바탕 + L1 테두리 + T1 글자)' },
+  ]},
+  { g: 'R', name: '빨강', items: [
+    { id: 'R1', hex: '#FF4C4B', use: '브랜드 빨강: 진행 중인 게임 버리기 버튼' },
+    { id: 'R3', hex: '#FFEDED', use: '빨강 연한 바탕' },
+  ]},
+  { g: 'F', name: '포커스', items: [
+    { id: 'F1', hex: '#ABAAA7', use: '키보드 포커스 테두리' },
+    { id: 'F2', mix: ['#2C2C2B', 0.06], ref: 'T1 6%', use: '포커스 바깥 3px 옅은 빛' },
+  ]},
+];
+for (const g of groups) for (const c of g.items) if (c.mix) c.hex = mixWhite(...c.mix);
+const all = groups.flatMap(g => g.items);
+
+// colors.md
+let md = '# Naro 스도쿠 색상표\n\n> `tools/colors_gen.js` 가 만든 파일입니다. 직접 고치지 말고 스크립트 데이터를 고친 뒤 `node tools/colors_gen.js` 를 실행하세요.\n> 반투명 색은 흰색과 섞은 실색으로 고정합니다.\n';
+for (const g of groups) {
+  md += `\n## ${g.g} ${g.name}\n\n| 번호 | 색 | 참조 | 용도 |\n|---|---|---|---|\n`;
+  for (const c of g.items) md += `| ${c.id} | \`${c.hex}\` | ${c.ref || ''} | ${c.use} |\n`;
+}
+md += '\n## 사용 규칙\n\n1. 진한 색(K1)은 주 버튼에만. 선택 상태는 모두 연회색(B4 / G4), 진한 색 쓰지 않음.\n2. 빨강은 R1 하나. 틀린 숫자(N3)와 버리기 버튼에만.\n3. 마우스: 올림 B3 → 선택 B4 → 누름 B4.\n4. 새 CSS 는 변수만 사용 (`--t1`, `--g3` …). 색 코드를 직접 쓰지 않음.\n5. 그림자(카드·대화상자): `0 0 0 1px #0f0f0f0d, 0 3px 6px #0f0f0f1a, 0 9px 24px #0f0f0f33`.\n';
+fs.writeFileSync(path.join(root, 'design/colors.md'), md);
+
+// colors.html
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const dark = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) < 150; };
+const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Naro 스도쿠 색상표</title>
+<style>body{margin:0;padding:32px max(16px,4vw);background:#fff;color:#2C2C2B;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Pretendard,"Noto Sans KR",sans-serif}
+h1{font-size:22px;margin:0 0 4px}p{color:#A19E99;margin:0 0 24px}h2{font-size:15px;margin:28px 0 10px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.c{border-radius:12px;box-shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f1a;overflow:hidden}.s{height:72px;padding:10px;font-weight:600}.m{padding:10px;font-size:12px;color:#A19E99}.m b{color:#2C2C2B;font-size:13px}</style></head><body>
+<h1>Naro 스도쿠 색상표</h1><p>tools/colors_gen.js 에서 생성</p>
+${groups.map(g => `<h2>${g.g} ${esc(g.name)}</h2><div class="row">${g.items.map(c => `<div class="c"><div class="s" style="background:${c.hex};color:${dark(c.hex) ? '#fff' : '#2C2C2B'}">${c.id}</div><div class="m"><b>${c.hex}</b>${c.ref ? ' · ' + esc(c.ref) : ''}<br>${esc(c.use)}</div></div>`).join('')}</div>`).join('\n')}
+</body></html>
+`;
+fs.writeFileSync(path.join(root, 'design/colors.html'), html);
+
+// index.html CSS 변수
+const idx = path.join(root, 'index.html');
+const src = fs.readFileSync(idx, 'utf8');
+const vars = ':root{' + all.map(c => `--${c.id.toLowerCase()}:${c.hex}`).join(';') + '}';
+const out = src.replace(/\/\* colors:start \*\/[\s\S]*?\/\* colors:end \*\//, `/* colors:start */${vars}/* colors:end */`);
+if (out === src && !src.includes(vars)) console.warn('index.html 에 colors:start 표시가 없습니다');
+fs.writeFileSync(idx, out);
+console.log(`색 ${all.length}개 → design/colors.md, design/colors.html, index.html`);
