@@ -39,7 +39,7 @@ const groups = [
   ]},
   { g: 'L', name: '선', items: [
     { id: 'L1', hex: '#F2F1EF', use: '테두리, 구분선, 보조 버튼 테두리' },
-    { id: 'L4', hex: '#E6E5E4', use: '판의 가는 선 (칸 사이)' },
+    { id: 'L4', hex: '#D3D2CE', use: '판의 가는 선 (칸 사이)' },
     { id: 'L5', hex: '#55534F', ref: 'L2', use: '판의 굵은 선 (박스 경계, 바깥 테두리)' },
   ]},
   { g: 'I', name: '아이콘', items: [
