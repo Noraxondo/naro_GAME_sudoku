@@ -30,8 +30,7 @@ header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-be
 h1{margin:0;font-size:22px;font-weight:700}
 .brand{display:flex;align-items:center;gap:8px}#vCal header{justify-content:center;margin:20px 0 28px}#vCal .brand{flex-direction:column;gap:18px}
 body.app{background:var(--b6)}
-.calcard{background:var(--b1);border-radius:20px;box-shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f0f;padding:16px 14px 18px}
-.calcard .play{margin-top:14px}.brand img{display:block;flex:none}
+.brand img{display:block;flex:none}
 .ttl{display:flex;align-items:center;gap:4px}
 .ttl h1{font-size:19px;font-weight:600}
 .ib{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;flex:none}
@@ -194,7 +193,6 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </defs></svg>
 <section class="page" id="vCal">
 <header><h1 class="brand"><img class="mark" src="icons/naro-mark.svg" alt="" width="120" height="117"><img class="word" src="icons/naro-word.svg" alt="Naro 스도쿠" width="168" height="41"></h1></header>
-<div class="calcard">
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
   <span class="cnt"><span class="coin"><svg viewBox="46 44 176 159" aria-hidden="true"><use href="#ghost" width="250" height="250"/></svg></span><span id="cnt"></span></span>
@@ -203,7 +201,6 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <div class="days" id="days"></div>
 <button class="play" id="play">플레이</button>
 <p class="pn" id="pn"></p>
-</div>
 </section>
 
 <section class="page" id="vMy" hidden>
