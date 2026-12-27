@@ -26,7 +26,7 @@ const groups = [
   ]},
   { g: 'N', name: '숫자', items: [
     { id: 'N1', hex: '#2C2C2B', ref: 'T1', use: '문제에 주어진 숫자' },
-    { id: 'N2', hex: '#787774', use: '직접 채운 숫자 (회색, N1 보다 연하게)' },
+    { id: 'N2', hex: '#8A5A00', use: '직접 채운 숫자 (따뜻한 갈색, 주어진 숫자 N1과 구분)' },
     { id: 'N3', hex: '#FF4C4B', ref: 'R1', use: '틀린 숫자' },
     { id: 'N4', hex: '#A19E99', ref: 'T2', use: '메모 작은 숫자' },
   ]},
