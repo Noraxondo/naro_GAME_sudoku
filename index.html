@@ -196,7 +196,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 .pad button{height:58px;border-radius:10px;background:none;display:grid;place-content:center;gap:2px;font-size:28px;font-weight:500;line-height:1}
 .pad button:hover{background:var(--b2)}.pad button:active{background:var(--b3)}
 .pad button:disabled{color:var(--t3);cursor:default;background:none}
-.foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vnew{margin-top:10px}
 /* 가로 화면: 판은 왼쪽(화면 높이에 맞춤), 머리줄과 숫자판은 오른쪽 */
 @media (orientation:landscape) and (min-width:600px){
 #vGame{grid-template-columns:auto minmax(240px,1fr);grid-template-rows:auto 1fr;column-gap:clamp(16px,3vw,40px);row-gap:12px;align-items:start;max-width:1100px;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -295,6 +295,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
       <h2 id="vTitle">일시정지</h2>
       <p id="vText">계속하려면 누르세요</p>
       <div class="vrow"><button class="sec" id="vHome" hidden>홈으로</button><button class="pri" id="vBtn">계속</button></div>
+      <div class="vrow vnew"><button class="sec" id="new" hidden>처음부터</button></div>
     </div>
   </div>
 </div>
@@ -307,9 +308,6 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
     <button id="hint" title="힌트 (H)"><svg viewBox="0 0 24 24"><path d="M10.59,21.41Q10,20.83 10,20h4q0,0.82-0.59,1.41T12,22t-1.41-0.59ZM8,19V17h8v2H8Zm0.25-3q-1.72-1.03-2.74-2.75Q4.5,11.52 4.5,9.5q0-3.13 2.19-5.31T12,2t5.31,2.19T19.5,9.5q0,2.02-1.01,3.75T15.75,16H8.25Zm0.6-2h6.3q1.13-0.8 1.74-1.98T17.5,9.5q0-2.3-1.6-3.9T12,4T8.1,5.6T6.5,9.5q0,1.35 0.61,2.52T8.85,14ZM12,14Z"/></svg><span>힌트</span></button>
   </div>
   <div class="pad" id="pad"></div>
-  <div class="foot">
-    <button class="sec" id="new">처음부터</button>
-  </div>
 </aside>
 <div class="tip" id="tip" role="dialog" aria-labelledby="tTitle" aria-live="polite" hidden>
   <button class="ib" id="tClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4Z"/></svg></button>
@@ -519,7 +517,7 @@ function render(){
   $('hint').title=`힌트 (H) · ${S.hints}번 남음`;$('hint').disabled=!S.hints||S.done;
   $('err').textContent=S.errs;$('errBox').className=S.errs?'bad':'';
   $('time').textContent=fmt(S.time);
-  $('new').disabled=!started();
+  $('new').hidden=!(S.paused&&!S.done&&started());
   const veil=$('veil');
   // 같은 날짜에서 아직 안 푼 더 어려운 난이도
   const nx=S.date===FREE?-1:[1,2,3].map(k=>S.lv+k).find(l=>l<LV.length&&!(games[S.date+'|'+l]||{}).done)??-1;
