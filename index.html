@@ -41,7 +41,7 @@ h1{margin:0;font-size:22px;font-weight:700}
 .hm h3{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
 .hm h3 span{font-size:13px;font-weight:500;color:var(--t2)}
 .hm h3 b{color:var(--t1);font-weight:600}
-.hs{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.hs::-webkit-scrollbar{display:none}
+.hs{overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:-2px -2px 0}.hs::-webkit-scrollbar{display:none}
 .hg{display:grid;grid-auto-flow:column;grid-template-rows:14px repeat(7,13px);grid-auto-columns:13px;gap:3px;width:max-content}
 .hg .ml{font-size:11px;color:var(--t2);line-height:14px;white-space:nowrap;overflow:visible}
 .hg i{border-radius:3px;background:var(--h0);cursor:pointer}
@@ -363,6 +363,10 @@ function renderCal(){
   $('play').textContent=V.sel&&V.sel<t&&!started?'보충하기':'플레이';
   $('pn').textContent=locked?'오늘 스도쿠를 먼저 완료하면 지난 날짜를 보충할 수 있어요':'';
 }
+// 히트맵을 오늘 주가 보이게 오른쪽으로 스크롤 (끝을 넘지 않게). 화면 크기가 바뀌어도 다시 맞춤
+let heatCur=null;
+function heatScroll(){const hs=$('hs'),max=hs.scrollWidth-hs.clientWidth;hs.scrollLeft=heatCur!=null?Math.min(max,Math.max(0,heatCur*16-hs.clientWidth+48)):max}
+addEventListener('resize',heatScroll);addEventListener('pageshow',heatScroll);
 function renderHeat(){
   const y=V.y,t=today(),jan1=new Date(y,0,1),start=new Date(y,0,1-jan1.getDay()),end=new Date(y,11,31);
   let h='',col=0,days=0,lastM=-1,cur=null;
@@ -378,7 +382,7 @@ function renderHeat(){
   }
   $('hg').innerHTML=h;
   $('hmTitle').innerHTML=`${y}년 기록<span><b>${days}</b>일 완료</span>`;
-  const hs=$('hs');requestAnimationFrame(()=>{hs.scrollLeft=cur!=null?Math.max(0,cur*16-hs.clientWidth+48):hs.scrollWidth});
+  heatCur=cur;requestAnimationFrame(heatScroll);
 }
 function renderLv(){
   const D=V.free?FREE:V.date;
