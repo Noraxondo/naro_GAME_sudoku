@@ -36,9 +36,10 @@ h1{margin:0;font-size:22px;font-weight:700}
 .ib:hover{background:var(--b3)}
 .ib svg{width:22px;height:22px;fill:var(--i1)}
 .ib:disabled{opacity:.35;cursor:default;background:none}
-.page{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
+.page{max-width:744px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+@media (orientation:landscape) and (max-height:500px){#vCal header{margin:4px 0 12px}#vCal .brand{gap:6px}#vCal .brand .mark{width:56px;height:55px}#vCal .brand .word{width:104px;height:25px}}
 .fsub{margin:0 0 16px;font-size:13px;color:var(--t2)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:space-around;background:var(--b1);box-shadow:0 -1px 0 var(--l1),0 -4px 12px #0f0f0f0a;padding:6px max(8px,calc((100% - 520px)/2)) calc(6px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:space-around;background:var(--b1);box-shadow:0 -1px 0 var(--l1),0 -4px 12px #0f0f0f0a;padding:6px max(8px,calc((100% - 744px)/2)) calc(6px + env(safe-area-inset-bottom))}
 .tabs button{flex:1;max-width:172px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px;font-size:11px;font-weight:500;color:var(--t2)}
 .tabs svg{width:26px;height:26px;fill:var(--i1)}
 .tabs button[aria-current="page"]{color:var(--t1);font-weight:600}.tabs button[aria-current="page"] svg{fill:var(--i3)}
@@ -98,7 +99,7 @@ h1{margin:0;font-size:22px;font-weight:700}
 .lvl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lvl button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 14px;border:1px solid var(--l1);border-radius:20px;background:var(--k3);box-shadow:0 1px 3px #0f0f0f14;font-size:17px;font-weight:700;color:var(--t1)}
 .lvl button:hover{background:var(--b2)}.lvl button:active{background:var(--b3)}
-.lvl img{width:100%;max-width:150px;height:auto;aspect-ratio:1;display:block}
+.lvl img{width:100%;max-width:190px;height:auto;aspect-ratio:1;display:block}
 .lvl b{position:relative;z-index:0;font-weight:700;margin-top:-2px}
 .lvl b::after{content:"";position:absolute;z-index:-1;left:-4px;right:-4px;bottom:1px;height:5px;border-radius:3px;background:var(--y1)}
 .lvl small{display:flex;align-items:center;gap:5px;min-height:20px;margin-top:4px;font-size:13px;font-weight:400;color:var(--t2)}
@@ -118,7 +119,7 @@ h1{margin:0;font-size:22px;font-weight:700}
 #pause[aria-pressed=true]{background:var(--b4)}#pause[aria-pressed=true] svg{fill:var(--i3)}
 .stats b{color:var(--t1);font-weight:600;margin-left:6px;font-size:15px}
 .stats .bad b{color:var(--n3)}
-.wrap{position:relative;aspect-ratio:1;width:100%;max-width:520px;justify-self:center}
+.wrap{position:relative;aspect-ratio:1;width:100%;max-width:712px;justify-self:center}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));width:100%;height:100%;background:var(--g1);border:2px solid var(--l5);border-radius:12px;overflow:hidden;user-select:none;touch-action:manipulation}
 .c{position:relative;display:grid;place-items:center;border-right:1px solid var(--l4);border-bottom:1px solid var(--l4);font-size:clamp(18px,5vw,26px);font-weight:500;color:var(--n2);cursor:pointer;outline:none}
 .c.wave{animation:wave .8s ease-out}
@@ -157,7 +158,7 @@ h1{margin:0;font-size:22px;font-weight:700}
 .card h2{margin:0 0 4px;font-size:19px;font-weight:600}
 .card p{margin:0 0 18px;color:var(--t2);font-size:13px}
 #vText{white-space:pre-line;line-height:1.7}
-aside{display:grid;gap:16px;max-width:520px;width:100%;justify-self:center}
+aside{display:grid;gap:16px;max-width:712px;width:100%;justify-self:center}
 button{font:inherit;color:var(--t1);background:none;border:0;cursor:pointer}
 button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(--f2)}
 .pri,.sec,.del{width:var(--pbw);height:34px;border-radius:17px;font-size:14px;font-weight:600}
@@ -180,6 +181,15 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .keys{font-size:12px;color:var(--t2);margin:0}
 @media (hover:none) and (pointer:coarse){.keys{display:none}}
+/* 가로 화면: 판은 왼쪽(화면 높이에 맞춤), 머리줄과 숫자판은 오른쪽 */
+@media (orientation:landscape) and (min-width:600px){
+#vGame{grid-template-columns:auto minmax(240px,1fr);grid-template-rows:auto 1fr;column-gap:clamp(16px,3vw,40px);row-gap:12px;align-items:start;max-width:1100px;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#vGame>header{grid-column:2;grid-row:1;min-height:44px}
+#vGame>.wrap{grid-column:1;grid-row:1/span 2;width:min(712px,calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 460px));max-width:none}
+#vGame>aside{grid-column:2;grid-row:2;max-width:420px;justify-self:start}
+#vGame .pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#vGame .pad button{height:clamp(40px,10dvh,64px)}
+}
 .dlg{position:fixed;inset:0;display:none;place-items:center;background:#0f0f0f33;padding:16px;z-index:5}
 .dlg.on{display:grid}
 .dlg .card{width:min(400px,100%);text-align:left}
