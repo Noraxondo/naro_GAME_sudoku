@@ -104,6 +104,12 @@ h1{margin:0;font-size:22px;font-weight:700}
 .lvl small{display:flex;align-items:center;gap:5px;min-height:20px;margin-top:4px;font-size:13px;font-weight:400;color:var(--t2)}
 .lvl small.ok{color:var(--t1)}
 .lvl small.ok::before{content:"";width:7px;height:7px;border-radius:4px;background:var(--y1)}
+.lvl.rows{grid-template-columns:1fr;gap:8px}
+.lvl.rows button{flex-direction:row;justify-content:flex-start;gap:12px;height:64px;padding:0 10px 0 8px;border-radius:14px;box-shadow:0 1px 2px #0f0f0f14;font-size:16px}
+.lvl.rows img{width:52px;max-width:none;flex:none}
+.lvl.rows b{margin:0}
+.lvl.rows small{margin:0 0 0 auto;gap:6px}
+.lvl.rows small svg{width:20px;height:20px;fill:var(--i1)}
 .stats{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--t2)}
 .tm{display:flex;align-items:center}
 #pause{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;margin-right:4px}
@@ -228,7 +234,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
   <div class="card">
     <div class="lvh"><h2 id="lvTitle"></h2><button class="ib" id="lvBack" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4Z"/></svg></button></div>
     <p class="sub" id="lvSub">난이도를 선택하세요</p>
-    <div class="lvl" id="lvl"></div>
+    <div class="lvl rows" id="lvl"></div>
   </div>
 </div>
 
@@ -430,18 +436,19 @@ function renderHeat(){
   $('hmTitle').innerHTML=`최근 12개월<span><b>${days}</b>일 완료</span>`;
   heatCur=cur;requestAnimationFrame(heatScroll);
 }
-// 난이도 카드 그림 (움직이는 SVG, design/naro-*.svg)
+// 난이도 그림: 자유 모드는 움직이는 카드(lv-*.svg), 매일 도전 창은 작은 정지 그림(lv-*-s.svg)
 const LVART=['easy','normal','hard','expert'];
-function lvButtons(D,free){
+function lvButtons(D,free,rows){
   return LV.map((l,i)=>{const g=games[keyOf(D,i)];let st=status(D,i);if(free&&st===2)st=0;
     const f=free&&fstat[i];
     const txt=st===2?`완료 · ${fmt(g.time)}`:st===1?`진행 중 · ${fmt(g.time)}`:f?`${f.n}회 · 최고 ${fmt(f.best)}`:'';
-    return `<button data-l="${i}"><img src="icons/lv-${LVART[i]}.svg" alt="" width="150" height="150"><b>${l.t}</b><small class="${st===2?'ok':''}">${txt}</small></button>`}).join('');
+    return rows?`<button data-l="${i}"><img src="icons/lv-${LVART[i]}-s.svg" alt="" width="52" height="52"><b>${l.t}</b><small class="${st===2?'ok':''}">${txt}<svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></small></button>`
+      :`<button data-l="${i}"><img src="icons/lv-${LVART[i]}.svg" alt="" width="150" height="150"><b>${l.t}</b><small class="${st===2?'ok':''}">${txt}</small></button>`}).join('');
 }
 function renderLv(){
   $('lvTitle').textContent=dayLabel(V.date);
   $('lvSub').textContent='난이도를 선택하세요';
-  $('lvl').innerHTML=lvButtons(V.date,false);
+  $('lvl').innerHTML=lvButtons(V.date,false,true);
 }
 function renderFree(){
   const tot=LV.reduce((a,_,i)=>a+(fstat[i]?.n||0),0);
