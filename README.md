@@ -34,7 +34,7 @@
 - 주소: https://noraxondo.github.io/naro_GAME_sudoku/ (GitHub Pages, main 브랜치 루트)
 - iPhone Safari에서 공유 → 홈 화면에 추가. 아이콘은 `icons/`, 설정은 `manifest.webmanifest`
 - 로고 원본: `design/naro-logo.svg`. 앱 아이콘 원본: `design/app-icon.svg` (모서리 반경을 0으로 바꿔 정사각형으로 렌더링한 뒤 각 크기로 줄임. 둥근 모서리는 iPhone이 직접 자름)
-- 홈 상단 제목 그림: `icons/naro-header.svg` (원본 `design/naro-header.svg`), 가운데 정렬
+- 홈 상단: `icons/naro-mark.svg`(꼬마 유령 그림)과 `icons/naro-word.svg`(Naro 스도쿠 글자)를 위아래로. 둘 다 `design/naro-header.svg`에서 잘라 낸 것
 
 ## 디자인
 - 색상표: `design/colors.md`(표), `design/colors.html`(색 견본)
@@ -48,7 +48,7 @@
 
 ## 아래 메뉴
 
-- 앱처럼 화면 아래에 메뉴 3개: 매일 도전(처음 화면), 자유 모드, MY. 게임 중에는 숨김
+- 앱처럼 화면 아래에 떠 있는 흰 메뉴 3개: 매일 도전(처음 화면), 자유 모드, MY. 게임 중에는 숨김. 메뉴 화면 바탕은 연회색(B6), 내용은 흰 카드
 - 자유 모드: 난이도 4개를 바로 보여 주고, 누르면 새 문제. 옆에 완료 횟수와 최고 기록
 - 게임에서 뒤로 가기나 완료 화면의 홈으로는 시작한 메뉴로 돌아감
 - iPhone 아래 홈 표시줄을 피해서 배치(safe area)
