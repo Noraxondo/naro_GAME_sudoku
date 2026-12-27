@@ -261,6 +261,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 .lvl.rows button{height:56px}
 .lvl.rows img{width:46px}
 }
+label.hap{position:absolute;inset:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}label.hap input{position:absolute;width:1px;height:1px;margin:0;visibility:hidden}
 </style>
 </head>
 <body>
@@ -606,17 +607,26 @@ function finish(){
   setTimeout(()=>{if(!ok())return;S.sel=-1;render();for(let i=0;i<81;i++){const c=cells[i];setTimeout(()=>{c.classList.remove('wave');void c.offsetWidth;c.classList.add('wave')},(row(i)+col(i))*45)}},350);
   setTimeout(()=>{if(ok()){busy=false;render()}},350+16*45+900);
 }
-// 진동: 안드로이드는 navigator.vibrate, iPhone(iOS 18 이상)은 숨긴 스위치를 눌러 탭틱을 냄. iPad·Mac 은 진동 장치가 없어 아무 일 없음
-const buzz=(()=>{
-  if(navigator.vibrate)return n=>navigator.vibrate(n===1?10:n===2?[12,60,12]:[12,50,12,50,24]);
-  if(!/iPhone/.test(navigator.userAgent))return ()=>{};
-  // 첫 번째는 누른 그 순간에 바로 (setTimeout 안에서 하면 iOS 가 진동을 안 냄)
-  const tick=()=>{const l=document.createElement('label'),c=document.createElement('input');
-    c.type='checkbox';c.setAttribute('switch','');l.style.display='none';l.appendChild(c);document.head.appendChild(l);l.click();l.remove()};
-  return n=>{tick();for(let k=1;k<n;k++)setTimeout(tick,k*110)};
-})();
-// 모든 버튼·칸을 누르면 톡 (숫자판은 input 에서 맞음·틀림에 따라 따로)
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,#board .c');if(b&&!b.disabled&&!b.closest('#pad'))buzz(1)});
+// 진동
+// 안드로이드: navigator.vibrate (맞음 1번·틀림 2번·완료 3번)
+// iPhone: 웹에서 진동을 직접 낼 수 없어서, 버튼·칸마다 보이지 않는 iOS 스위치(<input switch>)를 덮어 둠.
+//   손가락이 그 스위치를 실제로 누를 때만 iOS 가 '톡' 을 냄 (코드로 누르는 것은 iOS 가 막음). 그래서 iPhone 은 누를 때마다 한 번씩만.
+//   새로 그려지는 버튼에도 붙이도록 MutationObserver 로 지켜봄. iPad·Mac 은 진동 장치가 없어 붙이지 않음
+const buzz=navigator.vibrate?n=>navigator.vibrate(n===1?10:n===2?[12,60,12]:[12,50,12,50,24]):()=>{};
+if(/iPhone/.test(navigator.userAgent)&&(()=>{const t=document.createElement('input');t.setAttribute('switch','');return t.switch===true})()){
+  const TAP='button,#board .c';
+  const arm=el=>{
+    if(el.querySelector(':scope>label.hap'))return;
+    if(getComputedStyle(el).position==='static')el.style.position='relative';
+    const l=document.createElement('label'),c=document.createElement('input');
+    l.className='hap';l.setAttribute('aria-hidden','true');
+    c.type='checkbox';c.setAttribute('switch','');c.tabIndex=-1;c.addEventListener('click',e=>e.stopPropagation());
+    l.appendChild(c);el.appendChild(l);
+  };
+  const scan=n=>{if(n.nodeType!==1)return;if(n.matches(TAP))arm(n);n.querySelectorAll(TAP).forEach(arm)};
+  scan(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.target.nodeType===1&&m.target.matches(TAP))arm(m.target);m.addedNodes.forEach(scan)}}).observe(document.body,{childList:true,subtree:true});
+}
 function input(d){
   const i=S.sel;if(busy||i<0||S.done||S.paused||S.puzzle[i])return;
   if(S.noteMode){if(S.val[i])return;push();S.notes[i]^=1<<d;buzz(1)}
