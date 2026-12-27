@@ -615,6 +615,8 @@ const buzz=(()=>{
     c.type='checkbox';c.setAttribute('switch','');l.style.display='none';l.appendChild(c);document.head.appendChild(l);l.click();l.remove()};
   return n=>{tick();for(let k=1;k<n;k++)setTimeout(tick,k*110)};
 })();
+// 모든 버튼·칸을 누르면 톡 (숫자판은 input 에서 맞음·틀림에 따라 따로)
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,#board .c');if(b&&!b.disabled&&!b.closest('#pad'))buzz(1)});
 function input(d){
   const i=S.sel;if(busy||i<0||S.done||S.paused||S.puzzle[i])return;
   if(S.noteMode){if(S.val[i])return;push();S.notes[i]^=1<<d;buzz(1)}
