@@ -67,7 +67,7 @@
 ## Mac 앱
 
 - `mac/`: 같은 게임 파일을 Tauri로 감싼 Mac 앱(`Naro Sudoku.app`). 게임 코드는 따로 고치지 않습니다.
-- 만들기: GitHub Actions의 `Mac app` 작업(`.github/workflows/mac.yml`)이 macOS에서 dmg를 만듭니다. 게임을 고칠 때마다 돌지는 않고, `mac/BUILD` 파일을 만들거나 고쳐서 main에 올릴 때만 돕니다, Releases의 `mac-latest`에 최신 dmg가 붙습니다.
+- 만들기: GitHub Actions의 `Mac app` 작업(`.github/workflows/mac.yml`)이 macOS에서 dmg를 만듭니다. 게임을 고칠 때마다 돌지는 않고, `mac/BUILD` 파일을 만들거나 고쳐서 main에 올릴 때만 돕니다. 다 만들어지면 Releases의 `mac-latest`에 최신 dmg가 붙습니다.
 - 아이콘: `mac/app-icon.png` (Mac 모양 둥근 사각형, `icons/icon-1024.png`에서 만듦)
 - 서명하지 않은 앱이라, 처음 열 때 막히면 시스템 설정 > 개인정보 보호 및 보안에서 '그래도 열기'를 누릅니다.
 - 기록은 앱 안에 따로 저장되어 브라우저·iPhone과 같이 쓰지 않습니다.
