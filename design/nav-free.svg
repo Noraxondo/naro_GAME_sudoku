@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="104" height="104" stroke-linecap="round" stroke-linejoin="round" role="img">
+<title>자유 모드</title>
+<defs>
+<linearGradient id="naro-free-keys" x1=".22" y1="0" x2=".67" y2="1">
+<stop offset="0" stop-color="#62636a"/>
+<stop offset="0.5" stop-color="#33343b"/>
+<stop offset="1" stop-color="#202028"/>
+</linearGradient>
+<linearGradient id="naro-free-loose" x1=".22" y1="0" x2=".67" y2="1">
+<stop offset="0" stop-color="#fff281"/>
+<stop offset="0.5" stop-color="#ffda34"/>
+<stop offset="1" stop-color="#ffb404"/>
+</linearGradient>
+</defs>
+<g transform="translate(21 24)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(50 24)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(21 53)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(50 53)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(79 53)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(21 82)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(50 82)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(79 82)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#12131c" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-keys)" stroke="#292a31" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.29"/>
+</g>
+<g transform="translate(84 18)">
+<g data-part="jump" transform="translate(0 0) rotate(0)">
+<g transform="rotate(15)">
+<rect x="-12" y="-9.8" width="24" height="23" rx="6.2" fill="#cc7800" />
+<rect x="-12" y="-12.5" width="24" height="22.9" rx="6.3" fill="url(#naro-free-loose)" stroke="#eda704" stroke-width="1.5"/>
+<path d="M-8 -5.7Q-8 -9.3 -4.3 -9.3H4.3" fill="none" stroke="#fff" stroke-width="1.9" opacity="0.69"/>
+</g>
+</g>
+</g>
+</svg>
