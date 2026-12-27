@@ -213,14 +213,19 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 .pad button:hover{background:var(--b2)}.pad button:active{background:var(--b3)}
 .pad button:disabled{color:var(--t3);cursor:default;background:none}
 .vnew{margin-top:10px}
-/* 가로 화면: 판은 왼쪽(화면 높이에 맞춤), 머리줄과 숫자판은 오른쪽. 위 여백 1.7배: iPad 홈 화면 앱은 상태 표시줄 아래를 흐리게 덮어서 판 윗줄이 번져 보임 */
+/* 가로 화면: 판은 왼쪽(화면 높이에 맞춤), 머리줄과 숫자판은 오른쪽. */
 @media (orientation:landscape) and (min-width:600px){
-#vGame{grid-template-columns:auto minmax(240px,1fr);grid-template-rows:auto 1fr;column-gap:clamp(16px,3vw,40px);row-gap:12px;align-items:start;max-width:1100px;padding:calc(12px + env(safe-area-inset-top)*1.7) max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#vGame{grid-template-columns:auto minmax(240px,1fr);grid-template-rows:auto 1fr;column-gap:clamp(16px,3vw,40px);row-gap:12px;align-items:start;max-width:1100px;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #vGame>header{grid-column:2;grid-row:1;min-height:44px}
-#vGame>.wrap{grid-column:1;grid-row:1/span 2;width:min(712px,calc(100dvh - 26px - env(safe-area-inset-top)*1.7 - env(safe-area-inset-bottom)),calc(100vw - 460px));max-width:none}
+#vGame>.wrap{grid-column:1;grid-row:1/span 2;width:min(712px,calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 460px));max-width:none}
 #vGame>aside{grid-column:2;grid-row:2;max-width:420px;justify-self:start}
 #vGame .pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #vGame .pad button{height:clamp(40px,10dvh,64px)}
+}
+/* iPad 홈 화면 앱은 화면 맨 위(상태 표시줄 아래 약 30px)를 흐리게 덮음 → 키 큰 가로 화면에서는 위를 36px 비움 */
+@media (orientation:landscape) and (min-width:600px) and (min-height:600px){
+#vGame{padding-top:calc(36px + env(safe-area-inset-top))}
+#vGame>.wrap{width:min(712px,calc(100dvh - 50px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 460px))}
 }
 .dlg{position:fixed;inset:0;display:none;place-items:center;background:#0f0f0f33;padding:16px;z-index:5}
 .dlg.on{display:grid}
