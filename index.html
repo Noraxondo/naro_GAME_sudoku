@@ -444,7 +444,7 @@ function show(view,pressed=false){const was=V.view;V.view=view;fitSoon();$('vCal
   if(view!=='game')refreshNaro(V.tab,pressed);
   $('vLv').classList.toggle('on',view==='lv');$('vGame').hidden=view!=='game';if(view!==was&&view!=='lv'&&was!=='lv')window.scrollTo(0,0)}
 function openCal(pressed=false){S=null;show('cal',pressed===true);renderCal()}
-function openMy(pressed=false){S=null;show('my',pressed===true);renderHeat();renderRec();renderSync()}
+function openMy(pressed=false){S=null;show('my',pressed===true);renderHeat();renderRec();syncUi.show=false;renderSync()}
 // 난이도별 기록: 매일 도전(완료한 날짜별 판)와 자유 모드
 function renderRec(){
   const row=(name,n,best,avg)=>n?`<tr><td>${name}</td><td>${n}회</td><td>${fmt(best)}</td><td>${fmt(avg)}</td></tr>`:`<tr><td>${name}</td><td class="no">0회</td><td class="no">-</td><td class="no">-</td></tr>`;
@@ -812,9 +812,9 @@ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?
 function renderSync(){
   const b=$('syncBox'),u=syncUi;let h='<h3>기기 연결</h3>';
   if(sync){
-    h+=`<p>다른 기기의 MY → 기기 연결 → 코드 입력에 아래 코드를 넣으면 기록이 하나로 합쳐져요.</p><b class="code">${fmtCode(sync.code)}</b>`
+    h+=`<p>다른 기기의 MY → 기기 연결 → 코드 입력에 아래 코드를 넣으면 기록이 하나로 합쳐져요.</p><b class="code">${u.show?fmtCode(sync.code):'••••-••••-••••'}</b>`
       +`<small>${syncing?'동기화 중':sync.off?'인터넷에 연결되면 동기화해요':sync.at?'마지막 동기화 · '+ago(sync.at):'동기화 준비 중'}</small>`
-      +'<div class="row"><button class="sec" data-s="off">연결 끊기</button></div>';
+      +`<div class="row"><button class="sec" data-s="eye">${u.show?'코드 가리기':'코드 보기'}</button><button class="sec" data-s="off">연결 끊기</button></div>`;
   }else if(u.mode==='in'){
     h+='<p>다른 기기에 보이는 12자리 코드를 넣으세요.</p><input id="syncIn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX" aria-label="연결 코드">'
       +(u.msg?`<p class="msg">${u.msg}</p>`:'')
@@ -831,7 +831,7 @@ async function syncCreate(){
   syncUi={mode:'',msg:'',busy:true};renderSync();
   const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>CODE_CH[x%CODE_CH.length]).join('');
   persist();
-  try{if(!await fbPut(code,payload()))throw Error('exists');sync={code,at:Date.now()};store.set(SKEY,sync);syncUi={mode:'',msg:''}}
+  try{if(!await fbPut(code,payload()))throw Error('exists');sync={code,at:Date.now()};store.set(SKEY,sync);syncUi={mode:'',msg:'',show:true}}
   catch(e){syncUi={mode:'',msg:'인터넷 연결을 확인하고 다시 해 주세요.'}}
   renderSync();
 }
@@ -853,6 +853,7 @@ $('syncBox').addEventListener('click',e=>{
   else if(a==='in'){syncUi={mode:'in',msg:'',focus:true};renderSync()}
   else if(a==='cancel'){syncUi={mode:'',msg:''};renderSync()}
   else if(a==='join')syncJoin();
+  else if(a==='eye'){syncUi.show=!syncUi.show;renderSync()}
   else if(a==='off')ask('이 기기의 연결을 끊을까요','기록은 이 기기에 그대로 남아요. 다른 기기와는 더 이상 합쳐지지 않아요.','연결 끊기',()=>{
     const was=sync;sync=null;store.set(SKEY,null);renderSync();
     toast('연결을 끊었습니다',()=>{sync=was;store.set(SKEY,sync);renderSync();syncNow()});
