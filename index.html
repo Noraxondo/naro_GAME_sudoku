@@ -28,7 +28,7 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:20px
 @media(min-width:860px){main{grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:40px;align-items:start;padding-top:28px}}
 header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:52px}
 h1{margin:0;font-size:22px;font-weight:700}
-.brand{display:flex;align-items:center;gap:8px}#vCal header{justify-content:center}.brand img{display:block;flex:none}
+.brand{display:flex;align-items:center;gap:8px}#vCal header{justify-content:center;position:relative}.myb{position:absolute;right:-6px;top:50%;margin-top:-17px}.myb svg{width:24px;height:24px}.brand img{display:block;flex:none}
 .ttl{display:flex;align-items:center;gap:4px}
 .ttl h1{font-size:19px;font-weight:600}
 .ib{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;flex:none}
@@ -49,6 +49,13 @@ h1{margin:0;font-size:22px;font-weight:700}
 .hg i.e{background:none;cursor:default}
 .hg i[data-v="1"]{background:var(--h1)}.hg i[data-v="2"]{background:var(--h2)}.hg i[data-v="3"]{background:var(--h3)}.hg i[data-v="4"]{background:var(--h4)}.hg i[data-v="5"]{background:var(--h5)}
 .hg i.t{box-shadow:0 0 0 1.5px var(--l5)}
+.rec{background:var(--b1);border-radius:14px;box-shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f1a;padding:14px 14px 6px;margin:0 0 18px}
+.rec h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.rec table{width:100%;border-collapse:collapse;font-size:15px}
+.rec th{font-size:12px;font-weight:500;color:var(--t2);text-align:right;padding:4px 0}
+.rec th:first-child,.rec td:first-child{text-align:left}
+.rec td{text-align:right;padding:9px 0;border-top:1px solid var(--l1)}
+.rec td.no{color:var(--t3)}
 .lg{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;color:var(--t2)}
 .lg i{width:11px;height:11px;border-radius:3px}
 .lg span{margin:0 4px}
@@ -178,12 +185,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <symbol id="flame" viewBox="0 0 250 250"><path style="fill:var(--fs,none)" d="M43 77.4531C43 68.4637 46.6757 58.9757 55.707 53.7207C63.7854 49.0204 72.7675 49.7163 79.8994 52.5801L80.583 52.8643L80.6553 52.8955L81.1973 53.1338L81.2539 53.1582L81.3105 53.1846L81.4639 53.2549L81.5449 53.2939L81.6152 53.3281L88.3369 56.5498L104.932 39.418L104.955 39.3926L105.038 39.3076L105.068 39.2773L105.098 39.2471C110.615 33.718 118.18 31 125.373 31C132.635 31.0001 140.871 33.832 146.633 41.0752L182.961 83.4199C197.585 99.7598 206.711 116.531 206.993 137.717L207 138.731C207 183.651 171.283 219 125.373 219C80.7008 219 43.0003 184.129 43 139.479V77.4531ZM125.059 47.0039C128.518 46.92 132.015 48.2143 134.322 51.2969L170.864 93.8936C184.288 108.84 191 122.291 191 138.731L190.995 139.571C190.557 175.044 162.37 203 125.373 203C125.087 203 124.802 202.999 124.518 202.995C88.6508 202.56 59.4632 174.771 59.0059 140.301L59 139.479V77.4531C59 67.7382 66.4578 64.0008 74.6611 67.7373L91.8135 75.958L116.424 50.5498C118.521 48.448 121.602 47.1676 124.744 47.0156C124.849 47.0106 124.954 47.0064 125.059 47.0039ZM51 139.479C51.0003 179.361 84.76 211 125.373 211C166.974 211 199 179.125 199 138.731C199 119.671 191.046 104.42 176.903 88.6465L140.51 46.2246C136.514 41.0845 130.7 39 125.373 39C124.878 39 124.382 39.0175 123.886 39.0527C120.907 39.2645 117.922 40.1092 115.247 41.5615C114.801 41.8036 114.364 42.0622 113.937 42.3379C113.794 42.4298 113.653 42.5235 113.513 42.6191C112.532 43.2883 111.609 44.0489 110.761 44.8984L110.678 44.9834L90.0752 66.2539L78.1182 60.5234L78.0479 60.4893L77.9775 60.457L77.4355 60.2188C71.8145 57.8129 65.2913 57.4002 59.7305 60.6357C59.5448 60.7438 59.3621 60.855 59.1826 60.9688C57.0262 62.3349 55.3132 64.1057 54.0234 66.1533C53.8085 66.4946 53.6046 66.8432 53.4131 67.1992C53.2216 67.5552 53.0423 67.9185 52.874 68.2881C52.4531 69.2124 52.1048 70.1775 51.8271 71.1738C51.7161 71.5724 51.6158 71.9758 51.5273 72.3838C51.1735 74.0153 51 75.7177 51 77.4531V139.479Z"/><path fill="url(#flameG)" d="M59 77.4527C59 67.7377 66.4576 64.0012 74.661 67.7377L91.8136 75.9581L116.424 50.5497C120.898 46.0659 129.847 45.3186 134.322 51.297L170.864 93.8934C184.288 108.84 191 122.291 191 138.732C191 174.602 162.661 203 125.373 203C88.8305 203 59 174.602 59 139.479V77.4527Z"/><path style="fill:var(--y7)" d="M122.64 113.67C124.133 111.443 127.12 111.443 129.36 113.67L144.293 127.768C151.013 134.446 154 141.125 154 147.803C154 163.386 142.053 176 125.627 176C109.947 176 98 163.386 98 147.803C98 140.383 101.733 132.962 107.707 127.026L122.64 113.67Z"/></symbol>
 </defs></svg>
 <section class="page" id="vCal">
-<header><h1 class="brand"><img src="icons/naro-header.svg" alt="Naro 스도쿠" width="166" height="46"></h1></header>
-<div class="hm">
-  <h3 id="hmTitle"></h3>
-  <div class="hs" id="hs"><div class="hg" id="hg" aria-label="날짜별 완료 기록"></div></div>
-  <div class="lg"><span>적음</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i><span>많음</span></div>
-</div>
+<header><h1 class="brand"><img src="icons/naro-header.svg" alt="Naro 스도쿠" width="166" height="46"></h1><button class="ib myb" id="myBtn" aria-label="내 기록"><svg viewBox="0 0 24 24"><path d="M12 12q-1.65 0-2.825-1.175T8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12m-8 8v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20zm2-2h12v-.8q0-.275-.137-.5t-.363-.35q-1.35-.675-2.725-1.012T12 15t-2.775.338T6.5 16.35q-.225.125-.363.35T6 17.2zm6-8q.825 0 1.413-.587T14 8t-.587-1.412T12 6t-1.412.588T10 8t.588 1.413T12 10"/></svg></button></header>
 <div class="mon">
   <div><h2 id="mTitle"></h2><button class="ib" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><button class="ib" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></button></div>
   <span class="cnt"><span class="coin"><svg viewBox="46 44 176 159" aria-hidden="true"><use href="#ghost" width="250" height="250"/></svg></span><span id="cnt"></span></span>
@@ -193,6 +195,17 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <button class="play" id="play">플레이</button>
 <p class="pn" id="pn"></p>
 <button class="sec freeb" id="free">자유 모드</button>
+</section>
+
+<section class="page" id="vMy" hidden>
+<header><div class="ttl"><button class="ib" id="myBack" aria-label="홈으로"><svg viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6l6,6l1.41-1.41L10.83,12Z"/></svg></button><h1>내 기록</h1></div></header>
+<div class="hm">
+  <h3 id="hmTitle"></h3>
+  <div class="hs" id="hs"><div class="hg" id="hg" aria-label="날짜별 완료 기록"></div></div>
+  <div class="lg"><span>적음</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i><span>많음</span></div>
+</div>
+<div class="rec" id="recDaily"></div>
+<div class="rec" id="recFree"></div>
 </section>
 
 <div class="dlg lvd" id="vLv" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
@@ -321,8 +334,18 @@ function blank(date,lv){
   const key=keyOf(date,lv);const {puzzle,solution}=generate(LV[lv].holes,date===FREE?key+'|'+Date.now()+'|'+Math.random():key);
   return {key,date,lv,puzzle,solution,val:puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[lv].hints,undo:[],done:false,paused:false,noteMode:false};
 }
-function show(view){const was=V.view;V.view=view;$('vCal').hidden=view!=='cal'&&view!=='lv';$('vLv').classList.toggle('on',view==='lv');$('vGame').hidden=view!=='game';if(view==='game'||was==='game')window.scrollTo(0,0)}
+function show(view){const was=V.view;V.view=view;$('vCal').hidden=view!=='cal'&&view!=='lv';$('vMy').hidden=view!=='my';$('vLv').classList.toggle('on',view==='lv');$('vGame').hidden=view!=='game';if(view==='game'||was==='game'||view==='my'||was==='my')window.scrollTo(0,0)}
 function openCal(){S=null;show('cal');renderCal()}
+function openMy(){S=null;show('my');renderHeat();renderRec()}
+// 난이도별 기록: 매일 스도쿠(완료한 날짜별 판)와 자유 모드
+function renderRec(){
+  const row=(name,n,best,avg)=>n?`<tr><td>${name}</td><td>${n}회</td><td>${fmt(best)}</td><td>${fmt(avg)}</td></tr>`:`<tr><td>${name}</td><td class="no">0회</td><td class="no">-</td><td class="no">-</td></tr>`;
+  const table=(title,rows)=>`<h3>${title}</h3><table><thead><tr><th>난이도</th><th>완료</th><th>최고</th><th>평균</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const daily=LV.map(()=>[]);
+  for(const k in games){const [d,l]=k.split('|');const g=games[k];if(d!==FREE&&g&&g.done&&daily[+l])daily[+l].push(g.time)}
+  $('recDaily').innerHTML=table('매일 스도쿠',LV.map((l,i)=>{const a=daily[i];return row(l.t,a.length,Math.min(...a),Math.round(a.reduce((x,y)=>x+y,0)/(a.length||1)))}).join(''));
+  $('recFree').innerHTML=table('자유 모드',LV.map((l,i)=>{const f=fstat[i];return row(l.t,f?.n||0,f?.best,f?Math.round(f.sum/f.n):0)}).join(''));
+}
 function openFree(){V.free=true;S=null;renderCal();show('lv');renderLv();setTimeout(()=>$('lvl').querySelector('button')?.focus(),0)}
 function openLv(date){V.free=false;V.date=date;V.sel=date;S=null;renderCal();show('lv');renderLv();setTimeout(()=>$('lvl').querySelector('button')?.focus(),0)}
 function openGame(date,lv){
@@ -540,7 +563,8 @@ const togglePause=()=>{if(busy||S.done)return;S.paused=!S.paused;render();persis
 board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!S.paused)select(+c.dataset.i)});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;V.sel=b.dataset.d;renderCal()});
-$('hg').addEventListener('click',e=>{const c=e.target.closest('i[data-d]');if(!c)return;const d=parse(c.dataset.d);V.y=d.getFullYear();V.m=d.getMonth();V.sel=c.dataset.d;renderCal()});
+$('hg').addEventListener('click',e=>{const c=e.target.closest('i[data-d]');if(!c)return;const d=parse(c.dataset.d);V.y=d.getFullYear();V.m=d.getMonth();V.sel=c.dataset.d;openCal()});
+$('myBtn').onclick=openMy;$('myBack').onclick=openCal;
 $('free').onclick=openFree;
 $('play').onclick=()=>{if(!$('play').disabled&&V.sel)openLv(V.sel)};
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openGame(V.free?FREE:V.date,+b.dataset.l)});
@@ -560,7 +584,7 @@ $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('tUndo').onclick=()=>{if(prev){S=prev;prev=null;render();persist()}$('toast').classList.remove('on')};
 document.addEventListener('keydown',e=>{
   const k=e.key;
-  if(V.view==='lv'){if(k==='Escape')openCal();return}
+  if(V.view==='lv'||V.view==='my'){if(k==='Escape')openCal();return}
   if(V.view!=='game'||!S)return;
   if($('dlg').classList.contains('on')){if(k==='Escape')closeDlg();else if(k==='Enter'){e.preventDefault();confirmNew()}return}
   if(S.hl&&!S.done){if(k==='Escape'){closeTip();return}if(k==='ArrowRight'||k==='Enter'&&!e.target.closest('button')){e.preventDefault();tipGo(1);return}if(k==='ArrowLeft'){e.preventDefault();tipGo(-1);return}}
