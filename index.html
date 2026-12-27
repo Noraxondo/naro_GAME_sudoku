@@ -610,11 +610,10 @@ function finish(){
 const buzz=(()=>{
   if(navigator.vibrate)return n=>navigator.vibrate(n===1?10:n===2?[12,60,12]:[12,50,12,50,24]);
   if(!/iPhone/.test(navigator.userAgent))return ()=>{};
-  const l=document.createElement('label'),c=document.createElement('input');
-  c.type='checkbox';c.setAttribute('switch','');c.tabIndex=-1;l.setAttribute('aria-hidden','true');
-  l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-  l.appendChild(c);document.body.appendChild(l);
-  return n=>{for(let k=0;k<n;k++)setTimeout(()=>l.click(),k*90)};
+  // 첫 번째는 누른 그 순간에 바로 (setTimeout 안에서 하면 iOS 가 진동을 안 냄)
+  const tick=()=>{const l=document.createElement('label'),c=document.createElement('input');
+    c.type='checkbox';c.setAttribute('switch','');l.style.display='none';l.appendChild(c);document.head.appendChild(l);l.click();l.remove()};
+  return n=>{tick();for(let k=1;k<n;k++)setTimeout(tick,k*110)};
 })();
 function input(d){
   const i=S.sel;if(busy||i<0||S.done||S.paused||S.puzzle[i])return;
