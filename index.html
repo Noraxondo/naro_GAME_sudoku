@@ -854,6 +854,8 @@ function motion(tab,t,from){
 }
 
 const refreshNaro=setupNaroTabs($('tabs'),()=>dayOk(today()))
+// 오프라인 캐시(sw.js): https(GitHub Pages)나 localhost 에서 직접 열 때만. 다른 페이지 안에 들어가 있거나 Mac 앱이면 쓰지 않음
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.snapshot?.(()=>{persist();return {games,V,cur:S&&{date:S.date,lv:S.lv}}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
