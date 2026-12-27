@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'manifest.webmanifest', 'fonts/**', 'icons/**', 'mac/**', '.github/workflows/mac.yml']
+    # 게임 파일이 바뀔 때마다 만들지 않음. 새로 만들 때만 mac/BUILD 를 고친다
+    paths: ['mac/BUILD']
 
 permissions:
   contents: write
