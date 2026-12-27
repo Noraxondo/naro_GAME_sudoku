@@ -6,7 +6,7 @@
   "build": { "frontendDist": "../dist" },
   "app": {
     "windows": [
-      { "title": "Naro 스도쿠", "width": 393, "height": 800, "minWidth": 340, "minHeight": 600, "maxWidth": 520, "center": true, "resizable": true }
+      { "title": "Naro 스도쿠", "width": 430, "height": 820, "minWidth": 360, "minHeight": 600, "maxWidth": 480, "center": true, "resizable": true }
     ],
     "security": { "csp": null }
   },
