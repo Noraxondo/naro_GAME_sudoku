@@ -71,3 +71,11 @@
 - 아이콘: `mac/app-icon.png` (Mac 모양 둥근 사각형, `icons/icon-1024.png`에서 만듦)
 - 서명하지 않은 앱이라, 처음 열 때 막히면 시스템 설정 > 개인정보 보호 및 보안에서 '그래도 열기'를 누릅니다.
 - 기록은 앱 안에 따로 저장되어 브라우저·iPhone과 같이 쓰지 않습니다.
+
+## 점검·관리
+
+- 고친 뒤에는 `node tools/check.js` (Playwright 필요: `npm i playwright`). iPhone·iPad mini 세로/가로·Mac 창 크기에서 홈·자유 모드·게임·MY 를 열어 오류와 화면 넘침을 보고, 버튼을 눌러 한 판을 끝까지 풀어 봄(틀리기·되돌리기·힌트·처음부터 포함). "모두 통과"가 나오면 OK.
+- 공휴일: `index.html` 의 `HOL` 에 2027년까지 들어 있음. 해마다 다음 해 공휴일(대체공휴일 포함)이 발표되면 추가.
+- 저장(localStorage)은 `store.get / store.set` 한 곳으로만 읽고 씀. 키: `naro-sudoku-v2`(판), `naro-sudoku-log`(날짜별 완료 수), `naro-sudoku-free`(자유 모드 기록).
+- 아래 메뉴 아이콘은 `setupNaroTabs` 가 그림. HTML 에는 빈 `<svg>` 자리만 있음.
+- `design/` 은 원본 그림, `icons/` 는 게임이 실제로 쓰는 파일.
