@@ -21,7 +21,10 @@
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-7Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light;--shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f1a,0 9px 24px #0f0f0f33;--pbw:112px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+html,body{height:100%;overflow-x:hidden;overscroll-behavior-x:none;}
+/* 한 화면에 다 들어가는 화면은 위아래로 끌리지 않게 (fitCheck) */
+html.fit,html.fit body{overflow:hidden;overscroll-behavior:none}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--b1);color:var(--t1);font:14px/1.5 Paperlogy,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 main{max-width:1000px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
@@ -417,7 +420,7 @@ function blank(date,lv){
   const key=keyOf(date,lv);const {puzzle,solution}=generate(LV[lv].holes,date===FREE?key+'|'+Date.now()+'|'+Math.random():key);
   return {key,date,lv,puzzle,solution,val:puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[lv].hints,undo:[],done:false,paused:false,noteMode:false};
 }
-function show(view,pressed=false){const was=V.view;V.view=view;$('vCal').hidden=view!=='cal'&&view!=='lv';$('vMy').hidden=view!=='my';$('vFree').hidden=view!=='free';
+function show(view,pressed=false){const was=V.view;V.view=view;fitSoon();$('vCal').hidden=view!=='cal'&&view!=='lv';$('vMy').hidden=view!=='my';$('vFree').hidden=view!=='free';
   $('tabs').hidden=view==='game';if(view!=='game'){V.tab=view==='lv'?'cal':view;document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.t===V.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
   if(view!=='game')refreshNaro(V.tab,pressed);
   $('vLv').classList.toggle('on',view==='lv');$('vGame').hidden=view!=='game';if(view!==was&&view!=='lv'&&was!=='lv')window.scrollTo(0,0)}
@@ -485,6 +488,10 @@ function renderCal(){
 let heatCur=null;
 function heatScroll(){const hs=$('hs'),max=hs.scrollWidth-hs.clientWidth;hs.scrollLeft=heatCur!=null?Math.min(max,Math.max(0,heatCur*16-hs.clientWidth+48)):max}
 addEventListener('resize',heatScroll);addEventListener('pageshow',heatScroll);
+// 내용이 화면보다 길지 않으면 html 에 fit → 스크롤·튕김 없음. 화면 바뀔 때·크기 바뀔 때 다시 잼
+function fitCheck(){const h=document.documentElement;h.classList.remove('fit');const over=Math.max(h.scrollHeight,document.body.scrollHeight)-innerHeight;if(over<=1&&V.view!=='my')h.classList.add('fit')}
+var fitRaf=0;function fitSoon(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitCheck)}
+addEventListener('resize',fitSoon);{const ro=new ResizeObserver(fitSoon);['vCal','vFree','vMy','vGame'].forEach(id=>ro.observe($(id)))}
 function renderHeat(){
   // 최근 12개월: 1년 전 다음 날부터 오늘까지. 열은 일요일에 시작하는 한 주
   const t=today(),[ty,tm,td]=t.split('-').map(Number),first=new Date(ty-1,tm-1,td+1),start=new Date(first);start.setDate(first.getDate()-first.getDay());
