@@ -197,8 +197,6 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 .pad button:hover{background:var(--b2)}.pad button:active{background:var(--b3)}
 .pad button:disabled{color:var(--t3);cursor:default;background:none}
 .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.keys{font-size:12px;color:var(--t2);margin:0}
-@media (hover:none) and (pointer:coarse){.keys{display:none}}
 /* 가로 화면: 판은 왼쪽(화면 높이에 맞춤), 머리줄과 숫자판은 오른쪽 */
 @media (orientation:landscape) and (min-width:600px){
 #vGame{grid-template-columns:auto minmax(240px,1fr);grid-template-rows:auto 1fr;column-gap:clamp(16px,3vw,40px);row-gap:12px;align-items:start;max-width:1100px;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -312,7 +310,6 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
   <div class="foot">
     <button class="sec" id="new">처음부터</button>
   </div>
-  <p class="keys">키보드: 방향키 이동, 1–9 입력, Delete 지우기, N 메모, H 힌트, ⌘Z 되돌리기, Esc 선택 해제.</p>
 </aside>
 <div class="tip" id="tip" role="dialog" aria-labelledby="tTitle" aria-live="polite" hidden>
   <button class="ib" id="tClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4Z"/></svg></button>
