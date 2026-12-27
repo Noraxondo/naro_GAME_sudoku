@@ -33,7 +33,7 @@
 ## 홈 화면에 추가
 - 주소: https://noraxondo.github.io/naro_GAME_sudoku/ (GitHub Pages, main 브랜치 루트)
 - iPhone Safari에서 공유 → 홈 화면에 추가. 아이콘은 `icons/`, 설정은 `manifest.webmanifest`
-- 로고 원본: `design/naro-logo.svg`. 아이콘은 흰 바탕 가운데에 로고를 폭 70%로 놓아 만듦
+- 로고 원본: `design/naro-logo.svg`. 앱 아이콘 원본: `design/app-icon.svg` (모서리 반경을 0으로 바꿔 정사각형으로 렌더링한 뒤 각 크기로 줄임. 둥근 모서리는 iPhone이 직접 자름)
 
 ## 디자인
 - 색상표: `design/colors.md`(표), `design/colors.html`(색 견본)

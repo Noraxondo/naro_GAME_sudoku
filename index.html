@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Naro 스도쿠</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -21,7 +21,7 @@
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-7Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light;--shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f1a,0 9px 24px #0f0f0f33;--pbw:112px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--b1);color:var(--t1);font:14px/1.5 Paperlogy,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 main{max-width:1000px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
@@ -560,6 +560,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='h'||k==='H')hint();
   else if(k==='p'||k==='P')togglePause();
 });
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 setInterval(()=>{if(V.view==='game'&&S&&!S.done&&!S.paused&&!document.hidden){S.time++;$('time').textContent=fmt(S.time);if(S.time%5===0)persist()}},1000);
 
 function start(data){
