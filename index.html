@@ -578,7 +578,7 @@ function render(){
   const veil=$('veil');
   // 같은 날짜에서 아직 안 푼 더 어려운 난이도
   const nx=S.date===FREE?-1:[1,2,3].map(k=>S.lv+k).find(l=>l<LV.length&&!(games[S.date+'|'+l]||{}).done)??-1;
-  $('vHome').hidden=!(S.done&&!busy&&(S.date===FREE||nx>=0));
+  $('vHome').hidden=!(S.done?!busy&&(S.date===FREE||nx>=0):S.paused);
   if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent=S.newBest?'새 최고 기록':'완료';$('vText').textContent=S.date===FREE&&fsAll(S.lv)?`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회\n${fsAll(S.lv).n}번째 완료 · 최고 ${fmt(fsAll(S.lv).best)} · 평균 ${fmt(Math.round(fsAll(S.lv).sum/fsAll(S.lv).n))}`:`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent=S.date===FREE?'새 문제':nx>=0?'다음 난이도':'홈으로';$('vBtn').dataset.nx=nx}
   else if(S.paused){veil.className='veil on';$('vTitle').textContent='일시정지';$('vText').textContent='계속하려면 누르세요';$('vBtn').textContent='계속'}
   else veil.className='veil';
@@ -707,7 +707,7 @@ $('tPrev').onclick=()=>tipGo(-1);$('tNext').onclick=()=>tipGo(1);$('tClose').onc
 $('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;$('pause').onclick=togglePause;
 $('note').onclick=()=>{S.noteMode=!S.noteMode;render();persist()};
 $('new').onclick=askNew;
-$('vHome').onclick=goBack;
+$('vHome').onclick=()=>{if(S&&!S.done)$('gBack').click();else goBack()};
 $('vBtn').onclick=()=>{if(S.done){const nx=+$('vBtn').dataset.nx;if(S.date===FREE)openGame(FREE,S.lv);else if(nx>=0)openGame(S.date,nx);else openCal()}else togglePause()};
 $('dNo').onclick=closeDlg;$('dYes').onclick=confirmDlg;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
