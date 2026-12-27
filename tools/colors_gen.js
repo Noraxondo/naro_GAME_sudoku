@@ -45,6 +45,14 @@ const groups = [
     { id: 'Y6', hex: '#F1C600', use: '완료 불꽃 그라데이션 아래' },
     { id: 'Y7', hex: '#F3DD73', use: '완료 불꽃 속 불꽃' },
   ]},
+  { g: 'C', name: '무지개', items: [
+    { id: 'C1', hex: '#FF6B6B', use: '줄 완성 테두리 무지개 1 (빨강)' },
+    { id: 'C2', hex: '#FFA94D', use: '줄 완성 테두리 무지개 2 (주황)' },
+    { id: 'C3', hex: '#FCC419', use: '줄 완성 테두리 무지개 3 (노랑)' },
+    { id: 'C4', hex: '#51CF66', use: '줄 완성 테두리 무지개 4 (초록)' },
+    { id: 'C5', hex: '#4DABF7', use: '줄 완성 테두리 무지개 5 (파랑)' },
+    { id: 'C6', hex: '#9775FA', use: '줄 완성 테두리 무지개 6 (보라)' },
+  ]},
   { g: 'H', name: '기록 히트맵', items: [
     { id: 'H0', hex: '#EFEFEE', ref: 'B3', use: '완료 0회인 날' },
     { id: 'H1', mix: ['#EDBB00', 0.20], ref: 'Y1 20%', use: '하루 1회 완료' },
