@@ -432,8 +432,8 @@ function confirmNew(){
   closeDlg();prev=JSON.parse(JSON.stringify(S));S=Object.assign(S,{val:S.puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[S.lv].hints,undo:[],done:false,paused:false});render();persist();
   $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');prev=null},6000);
 }
-// 매일 도전은 보통 이상(보통·어려움·전문가) 하나를 끝내면 그날 완료로 친다
-const dayOk=d=>LV.some((_,i)=>i>=1&&status(d,i)===2);
+// 매일 도전은 난이도와 상관없이 하나만 끝내면 그날 완료로 친다
+const dayOk=d=>LV.some((_,i)=>status(d,i)===2);
 function status(date,lv){const g=games[keyOf(date,lv)];if(!g)return 0;if(g.done)return 2;return g.val.some((x,i)=>x&&!g.puzzle[i])||g.time>0?1:0}
 function renderCal(){
   const t=today(),now=new Date(),first=new Date(V.y,V.m,1),n=new Date(V.y,V.m+1,0).getDate();
@@ -453,7 +453,7 @@ function renderCal(){
   const locked=V.sel&&V.sel<t&&!todayOk&&!started;
   $('play').disabled=!V.sel||V.sel>t||locked;
   $('play').textContent=V.sel&&V.sel<t&&!started?'보충하기':'플레이';
-  $('pn').textContent=locked?'오늘 보통 이상을 먼저 완료하면 지난 날짜를 보충할 수 있어요':'';
+  $('pn').textContent=locked?'오늘 스도쿠를 먼저 완료하면 지난 날짜를 보충할 수 있어요':'';
 }
 // 히트맵을 오늘 주가 보이게 오른쪽으로 스크롤 (끝을 넘지 않게). 화면 크기가 바뀌어도 다시 맞춤
 let heatCur=null;
