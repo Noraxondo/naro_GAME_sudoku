@@ -432,6 +432,14 @@ function place(i){const d=S.solution[i];S.val[i]=d;S.notes[i]=0;PEERS[i].forEach
 // 다 풀면 판 전체에 물결을 지나가게 한 뒤 완료 화면을 띄운다
 let busy=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
+// 행·열·박스를 다 맞게 채우면 그 줄에 노란 빛이 채운 칸에서부터 퍼져 나간다
+function clearFx(i){
+  if(RM.matches||S.val[i]!==S.solution[i])return;
+  const done=UNITS.filter(u=>u.includes(i)&&u.every(k=>S.val[k]===S.solution[k]));if(!done.length)return;
+  const col3=getComputedStyle(document.documentElement).getPropertyValue('--g3').trim();
+  new Set(done.flat()).forEach(k=>{const d=Math.max(Math.abs(row(k)-row(i)),Math.abs(col(k)-col(i)));
+    cells[k].animate([{backgroundColor:col3,offset:.3},{}],{duration:650,delay:d*55,easing:'ease-out'})});
+}
 function finish(){
   if(RM.matches){busy=false;render();return}
   const g0=S,ok=()=>S===g0&&V.view==='game';
@@ -448,7 +456,7 @@ function input(d){
     if(d!==S.solution[i])S.errs++;
     else PEERS[i].forEach(j=>S.notes[j]&=~(1<<d));
     if(solved()){win();busy=!RM.matches}
-    render();if(S.done)finish();persist();return;
+    render();if(S.done)finish();else clearFx(i);persist();return;
   }
   render();persist();
 }
@@ -496,7 +504,7 @@ function tipGo(k){const H=S.hl;if(!H)return;const n=H.step+k,last=H.steps.length
   if(H.filled&&n<last){[S.val,S.notes]=S.undo.pop();H.filled=false}
   H.step=n;
   if(n===last&&!H.filled){push();S.hl=H;H.filled=true;place(H.i);
-    if(solved()){S.hl=null;win();busy=!RM.matches;render();finish();persist();return}persist()}
+    if(solved()){S.hl=null;win();busy=!RM.matches;render();finish();persist();return}persist();requestAnimationFrame(()=>clearFx(H.i))}
   render()}
 function closeTip(){if(!S.hl)return;S.hl=null;render();if(S.sel>=0)cells[S.sel].focus({preventScroll:true})}
 // 강조할 줄(행·열·박스)에 테두리를 그린다
