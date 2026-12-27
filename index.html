@@ -222,10 +222,10 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 #vGame .pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #vGame .pad button{height:clamp(40px,10dvh,64px)}
 }
-/* iPad 홈 화면 앱은 화면 맨 위(상태 표시줄 아래 약 30px)를 흐리게 덮음 → 키 큰 가로 화면에서는 위를 36px 비움. 오른쪽 머리줄·숫자판은 판 높이 가운데로 */
+/* iPad 홈 화면 앱은 화면 맨 위(상태 표시줄 아래 약 30px)를 흐리게 덮음 → 키 큰 가로 화면에서는 위를 36px 비움. 오른쪽 머리줄·숫자판은 아래쪽, 숫자판 끝을 판 아래 끝에 맞춤 */
 @media (orientation:landscape) and (min-width:600px) and (min-height:600px){
-#vGame{padding-top:calc(36px + env(safe-area-inset-top));grid-template-rows:1fr auto auto 1fr;row-gap:16px}
-#vGame>header{grid-row:2}#vGame>aside{grid-row:3}#vGame>.wrap{grid-row:1/-1;align-self:center}
+#vGame{padding-top:calc(36px + env(safe-area-inset-top));grid-template-rows:1fr auto auto;row-gap:16px}
+#vGame>header{grid-row:2}#vGame>aside{grid-row:3;align-self:end}#vGame>.wrap{grid-row:1/-1;align-self:center}
 #vGame>.wrap{width:min(712px,calc(100dvh - 50px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 460px))}
 }
 .dlg{position:fixed;inset:0;display:none;place-items:center;background:#0f0f0f33;padding:16px;z-index:5}
