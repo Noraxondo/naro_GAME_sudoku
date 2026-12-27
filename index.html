@@ -85,6 +85,13 @@ h1{margin:0;font-size:22px;font-weight:700}
 .rec th:first-child,.rec td:first-child{text-align:left}
 .rec td{text-align:right;padding:9px 0;border-top:1px solid var(--l1)}
 .rec td.no{color:var(--t3)}
+.sync p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--t2)}
+.sync .row{display:flex;gap:8px;margin:0 0 12px}
+.sync .code{display:block;margin:2px 0 6px;font-size:24px;font-weight:700;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.sync small{display:block;margin:0 0 12px;font-size:12px;color:var(--t2)}
+.sync input{width:100%;height:42px;margin:0 0 10px;padding:0 12px;border:1px solid var(--l1);border-radius:10px;background:var(--b1);font:inherit;font-size:18px;letter-spacing:2px;text-transform:uppercase;color:var(--t1)}
+.sync input:focus{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(--f2)}
+.sync .msg{margin:-4px 0 10px;font-size:13px;color:var(--t1)}
 .lg{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;color:var(--t2)}
 .lg i{width:11px;height:11px;border-radius:3px}
 .lg span{margin:0 4px}
@@ -263,6 +270,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 </div>
 <div class="rec" id="recDaily"></div>
 <div class="rec" id="recFree"></div>
+<div class="rec sync" id="syncBox"></div>
 </section>
 
 <section class="page" id="vFree" hidden>
@@ -323,11 +331,11 @@ button:focus-visible{outline:none;box-shadow:0 0 0 1px var(--f1),0 0 0 4px var(-
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="card">
     <h2 id="dTitle">처음부터 다시 할까요</h2>
-    <p>지금까지 푼 내용이 사라집니다.</p>
+    <p id="dText">지금까지 푼 내용이 사라집니다.</p>
     <div class="row"><button class="sec" id="dNo">취소</button><button class="del" id="dYes">다시 하기</button></div>
   </div>
 </div>
-<div class="toast" id="toast" role="status"><span>처음부터 다시 시작했습니다</span><button id="tUndo">되돌리기</button></div>
+<div class="toast" id="toast" role="status"><span id="tMsg">처음부터 다시 시작했습니다</span><button id="tUndo">되돌리기</button></div>
 
 <script>
 {
@@ -341,7 +349,11 @@ const HOL=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-
 const $=id=>document.getElementById(id);
 // 저장: localStorage 읽기·쓰기는 모두 여기로 (사파리 개인 정보 보호 모드 등에서 실패해도 게임은 계속)
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fstat=store.get(FKEY)||{},plays=store.get(LKEY)||{};
+// plays·fstat 는 이 기기에서 쌓은 것만. 다른 기기 것은 others[기기 id] 에 (기기 연결 때 받아 옴). 화면에는 합계를 보여 준다
+const OKEY='naro-sudoku-others',DKEY='naro-sudoku-device',SKEY='naro-sudoku-sync';
+const fstat=store.get(FKEY)||{},plays=store.get(LKEY)||{};let others=store.get(OKEY)||{};
+const playsOn=s=>Object.values(others).reduce((a,o)=>a+(o.plays?.[s]||0),plays[s]||0);
+const fsAll=lv=>{let r=null;for(const f of [fstat[lv],...Object.values(others).map(o=>o.fstat?.[lv])]){if(!f||!f.n)continue;r=r?{n:r.n+f.n,sum:r.sum+f.sum,best:Math.min(r.best,f.best)}:{...f}}return r};
 const row=i=>i/9|0,col=i=>i%9,box=i=>(row(i)/3|0)*3+(col(i)/3|0);
 const PEERS=[...Array(81)].map((_,i)=>[...Array(81).keys()].filter(j=>j!==i&&(row(j)===row(i)||col(j)===col(i)||box(j)===box(i))));
 const UNITS=[...Array(9)].flatMap((_,k)=>[[...Array(9)].map((_,j)=>k*9+j),[...Array(9)].map((_,j)=>j*9+k),[...Array(9)].map((_,j)=>((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3)]);
@@ -376,7 +388,7 @@ function generate(holes,seed){
   return {puzzle:p,solution:sol};
 }
 
-let S,prev=null,toastT=0,games={},V={view:'cal',y:0,m:0,date:'',sel:''};
+let S,toastT=0,games={},V={view:'cal',y:0,m:0,date:'',sel:''};
 const cells=[],board=$('board');
 for(let i=0;i<81;i++){const d=document.createElement('div');d.className='c';d.tabIndex=i?-1:0;d.setAttribute('role','gridcell');d.dataset.i=i;board.appendChild(d);cells.push(d)}
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}" aria-label="${d} 입력">${d}</button>`).join('');
@@ -389,7 +401,12 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const dayLabel=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`};
 const keyOf=(date,lv)=>date+'|'+lv;
 const FLAME='<svg viewBox="38 26 192 198" aria-hidden="true"><use href="#ghost" width="250" height="250"/></svg>';
-function persist(){if(!S)return;const {undo,hl,...rest}=S;games[S.key]=rest;store.set(GKEY,games)}
+// 다 푼 매일 도전은 결과만 저장 (문제는 날짜로 다시 만들 수 있음). 저장이 쌓여도 작게 유지
+const compact=g=>g&&g.done&&g.date!==FREE&&g.puzzle?{key:g.key,date:g.date,lv:g.lv,done:true,time:g.time,errs:g.errs,hints:g.hints,mt:g.mt||0}:g;
+function full(g){if(g.puzzle)return g;const b=blank(g.date,g.lv);return Object.assign(b,g,{val:b.solution.slice(),paused:false})}
+function persist(){if(!S)return;const {undo,hl,newBest,...rest}=S;const g=games[S.key];
+  if(!g||JSON.stringify({...g,mt:0})!==JSON.stringify(compact({...rest,mt:0})))S.mt=rest.mt=Date.now();
+  games[S.key]=compact(rest);store.set(GKEY,games);syncSoon()}
 const started=()=>S&&!S.done&&S.val.some((x,i)=>x&&!S.puzzle[i]);
 // 자유 모드는 날짜 대신 'free' 를 쓰고, 매번 새 시드로 새 문제를 만든다
 const FREE='free';
@@ -402,7 +419,7 @@ function show(view,pressed=false){const was=V.view;V.view=view;$('vCal').hidden=
   if(view!=='game')refreshNaro(V.tab,pressed);
   $('vLv').classList.toggle('on',view==='lv');$('vGame').hidden=view!=='game';if(view!==was&&view!=='lv'&&was!=='lv')window.scrollTo(0,0)}
 function openCal(pressed=false){S=null;show('cal',pressed===true);renderCal()}
-function openMy(pressed=false){S=null;show('my',pressed===true);renderHeat();renderRec()}
+function openMy(pressed=false){S=null;show('my',pressed===true);renderHeat();renderRec();renderSync()}
 // 난이도별 기록: 매일 도전(완료한 날짜별 판)와 자유 모드
 function renderRec(){
   const row=(name,n,best,avg)=>n?`<tr><td>${name}</td><td>${n}회</td><td>${fmt(best)}</td><td>${fmt(avg)}</td></tr>`:`<tr><td>${name}</td><td class="no">0회</td><td class="no">-</td><td class="no">-</td></tr>`;
@@ -410,7 +427,7 @@ function renderRec(){
   const daily=LV.map(()=>[]);
   for(const k in games){const [d,l]=k.split('|');const g=games[k];if(d!==FREE&&g&&g.done&&daily[+l])daily[+l].push(g.time)}
   $('recDaily').innerHTML=table('매일 도전',LV.map((l,i)=>{const a=daily[i];return row(l.t,a.length,Math.min(...a),Math.round(a.reduce((x,y)=>x+y,0)/(a.length||1)))}).join(''));
-  $('recFree').innerHTML=table('자유 모드',LV.map((l,i)=>{const f=fstat[i];return row(l.t,f?.n||0,f?.best,f?Math.round(f.sum/f.n):0)}).join(''));
+  $('recFree').innerHTML=table('자유 모드',LV.map((l,i)=>{const f=fsAll(i);return row(l.t,f?.n||0,f?.best,f?Math.round(f.sum/f.n):0)}).join(''));
 }
 function openFree(pressed=false){V.free=true;S=null;show('free',pressed===true);renderFree()}
 // 게임에서 돌아갈 곳: 시작한 탭 (자유 모드 문제면 자유 모드, 아니면 매일 도전)
@@ -419,19 +436,24 @@ function openLv(date){V.free=false;V.date=date;V.sel=date;S=null;renderCal();sho
 function openGame(date,lv){
   busy=false;
   const g=games[keyOf(date,lv)];
-  S=g&&!(date===FREE&&g.done)?Object.assign({undo:[],noteMode:false},g):blank(date,lv);
+  S=g&&!(date===FREE&&g.done)?Object.assign({undo:[],noteMode:false},full(g)):blank(date,lv);
   if(date===FREE)$('gTitle').textContent=`자유 모드 · ${LV[lv].t}`;
   else{V.date=date;$('gTitle').textContent=`${parse(date).getMonth()+1}월 ${parse(date).getDate()}일 · ${LV[lv].t}`}
   show('game');render();persist();
 }
+// 지우는 동작은 확인 창 → 실행 → 되돌리기 알림 (6초)
+let dlgYes=null,toastUndo=null;
+function ask(title,text,yes,fn){$('dTitle').textContent=title;$('dText').textContent=text;$('dYes').textContent=yes;dlgYes=fn;$('dlg').classList.add('on');$('dYes').focus()}
+function closeDlg(){$('dlg').classList.remove('on')}
+function confirmDlg(){closeDlg();const f=dlgYes;dlgYes=null;if(f)f()}
+function toast(msg,undo){$('tMsg').textContent=msg;toastUndo=undo;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(hideToast,6000)}
+function hideToast(){$('toast').classList.remove('on');toastUndo=null}
 function askNew(){
   if(!started())return;
-  $('dlg').classList.add('on');$('dYes').focus();
-}
-function closeDlg(){$('dlg').classList.remove('on')}
-function confirmNew(){
-  closeDlg();prev=JSON.parse(JSON.stringify(S));S=Object.assign(S,{val:S.puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[S.lv].hints,undo:[],done:false,paused:false});render();persist();
-  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');prev=null},6000);
+  ask('처음부터 다시 할까요','지금까지 푼 내용이 사라집니다.','다시 하기',()=>{
+    const prev=JSON.parse(JSON.stringify(S));S=Object.assign(S,{val:S.puzzle.slice(),notes:Array(81).fill(0),sel:-1,errs:0,time:0,hints:LV[S.lv].hints,undo:[],done:false,paused:false});render();persist();
+    toast('처음부터 다시 시작했습니다',()=>{if(S&&S.key===prev.key){S=prev;render();persist()}});
+  });
 }
 // 매일 도전은 난이도와 상관없이 하나만 끝내면 그날 완료로 친다
 const dayOk=d=>LV.some((_,i)=>status(d,i)===2);
@@ -472,7 +494,7 @@ function renderHeat(){
     const s=ymd(d);
     if(s<fs){h+='<i class="e"></i>';continue}
     if(s>t){h+='<i class="f"></i>';continue}
-    const n=Math.max(plays[s]||0,LV.filter((_,i)=>status(s,i)===2).length),v=Math.min(n,5);if(n)days++;
+    const n=Math.max(playsOn(s),LV.filter((_,i)=>status(s,i)===2).length),v=Math.min(n,5);if(n)days++;
     if(s===t)cur=col;
     h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 · ${n}회"></i>`;
   }
@@ -484,7 +506,7 @@ function renderHeat(){
 const LVART=['easy','normal','hard','expert'];
 function lvButtons(D,free,rows){
   return LV.map((l,i)=>{const g=games[keyOf(D,i)];let st=status(D,i);if(free&&st===2)st=0;
-    const f=free&&fstat[i];
+    const f=free&&fsAll(i);
     const txt=st===2?`완료 · ${fmt(g.time)}`:st===1?`진행 중 · ${fmt(g.time)}`:f?`${f.n}회 · 최고 ${fmt(f.best)}`:'';
     return rows?`<button data-l="${i}"><img src="icons/lv-${LVART[i]}-s.svg" alt="" width="52" height="52"><b>${l.t}</b><small class="${st===2?'ok':''}">${txt}<svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></small></button>`
       :`<button data-l="${i}"><img src="icons/lv-${LVART[i]}.svg" alt="" width="150" height="150"><b>${l.t}</b><small class="${st===2?'ok':''}">${txt}</small></button>`}).join('');
@@ -495,7 +517,7 @@ function renderLv(){
   $('lvl').innerHTML=lvButtons(V.date,false,true);
 }
 function renderFree(){
-  const tot=LV.reduce((a,_,i)=>a+(fstat[i]?.n||0),0);
+  const tot=LV.reduce((a,_,i)=>a+(fsAll(i)?.n||0),0);
   $('freeSub').textContent=tot?`지금까지 ${tot}문제를 풀었어요 · 고르면 새 문제가 나옵니다`:'난이도를 고르면 새 문제가 나옵니다';
   $('freeLvl').innerHTML=lvButtons(FREE,true);
 }
@@ -528,7 +550,7 @@ function render(){
   // 같은 날짜에서 아직 안 푼 더 어려운 난이도
   const nx=S.date===FREE?-1:[1,2,3].map(k=>S.lv+k).find(l=>l<LV.length&&!(games[S.date+'|'+l]||{}).done)??-1;
   $('vHome').hidden=!(S.done&&!busy&&(S.date===FREE||nx>=0));
-  if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent=S.newBest?'새 최고 기록':'완료';$('vText').textContent=S.date===FREE&&fstat[S.lv]?`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회\n${fstat[S.lv].n}번째 완료 · 최고 ${fmt(fstat[S.lv].best)} · 평균 ${fmt(Math.round(fstat[S.lv].sum/fstat[S.lv].n))}`:`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent=S.date===FREE?'새 문제':nx>=0?'다음 난이도':'홈으로';$('vBtn').dataset.nx=nx}
+  if(S.done&&!busy){veil.className='veil on';$('vTitle').textContent=S.newBest?'새 최고 기록':'완료';$('vText').textContent=S.date===FREE&&fsAll(S.lv)?`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회\n${fsAll(S.lv).n}번째 완료 · 최고 ${fmt(fsAll(S.lv).best)} · 평균 ${fmt(Math.round(fsAll(S.lv).sum/fsAll(S.lv).n))}`:`${LV[S.lv].t} · ${fmt(S.time)} · 실수 ${S.errs}회`;$('vBtn').textContent=S.date===FREE?'새 문제':nx>=0?'다음 난이도':'홈으로';$('vBtn').dataset.nx=nx}
   else if(S.paused){veil.className='veil on';$('vTitle').textContent='일시정지';$('vText').textContent='계속하려면 누르세요';$('vBtn').textContent='계속'}
   else veil.className='veil';
   const ps=S.paused&&!S.done;$('pause').setAttribute('aria-pressed',ps);$('pause').setAttribute('aria-label',ps?'계속':'일시정지');$('pause').title=ps?'계속 (P)':'일시정지 (P)';$('pIcon').setAttribute('d',ps?'M9.5,16.5l7-4.5l-7-4.5v9ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z':'M9,16h2V8H9v8Zm4,0h2V8H13v8Zm-1,6q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z');
@@ -634,7 +656,7 @@ function frame(H){const f=$('frame');if(!H||S.paused||H.step<1&&H.steps.length>1
 }
 addEventListener('resize',()=>{if(S&&S.hl)frame(S.hl)});
 function win(){S.done=true;
-  if(S.date===FREE){const f=fstat[S.lv]||(fstat[S.lv]={n:0,best:0,sum:0});S.newBest=f.n>0&&S.time<f.best;f.n++;f.sum+=S.time;if(!f.best||S.time<f.best)f.best=S.time;store.set(FKEY,fstat)}const d=S.date===FREE?today():S.date;plays[d]=(plays[d]||0)+1;store.set(LKEY,plays)}
+  if(S.date===FREE){const all=fsAll(S.lv),f=fstat[S.lv]||(fstat[S.lv]={n:0,best:0,sum:0});S.newBest=!!all&&S.time<all.best;f.n++;f.sum+=S.time;if(!f.best||S.time<f.best)f.best=S.time;store.set(FKEY,fstat)}const d=S.date===FREE?today():S.date;plays[d]=(plays[d]||0)+1;store.set(LKEY,plays);syncSoon(0)}
 function select(i){if(busy)return;S.hl=null;S.sel=i;render();if(i>=0)cells[i].focus({preventScroll:true});persist()}
 const togglePause=()=>{if(busy||S.done)return;S.paused=!S.paused;render();persist()};
 
@@ -651,22 +673,22 @@ $('mPrev').onclick=()=>{V.m--;if(V.m<0){V.m=11;V.y--}renderCal()};
 $('mNext').onclick=()=>{V.m++;if(V.m>11){V.m=0;V.y++}renderCal()};
 $('lvBack').onclick=openCal;
 $('vLv').addEventListener('click',e=>{if(e.target.id==='vLv')openCal()});
-$('gBack').onclick=()=>{if(!S.done)S.paused=true;persist();$('toast').classList.remove('on');prev=null;goBack()};
+$('gBack').onclick=()=>{if(!S.done)S.paused=true;persist();hideToast();goBack();syncSoon(0)};
 $('tPrev').onclick=()=>tipGo(-1);$('tNext').onclick=()=>tipGo(1);$('tClose').onclick=closeTip;
 $('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;$('pause').onclick=togglePause;
 $('note').onclick=()=>{S.noteMode=!S.noteMode;render();persist()};
 $('new').onclick=askNew;
 $('vHome').onclick=goBack;
 $('vBtn').onclick=()=>{if(S.done){const nx=+$('vBtn').dataset.nx;if(S.date===FREE)openGame(FREE,S.lv);else if(nx>=0)openGame(S.date,nx);else openCal()}else togglePause()};
-$('dNo').onclick=closeDlg;$('dYes').onclick=confirmNew;
+$('dNo').onclick=closeDlg;$('dYes').onclick=confirmDlg;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
-$('tUndo').onclick=()=>{if(prev){S=prev;prev=null;render();persist()}$('toast').classList.remove('on')};
+$('tUndo').onclick=()=>{const f=toastUndo;hideToast();if(f)f()};
 document.addEventListener('keydown',e=>{
   const k=e.key;
+  if($('dlg').classList.contains('on')){if(k==='Escape')closeDlg();else if(k==='Enter'&&!e.target.closest('button')){e.preventDefault();confirmDlg()}return}
   if(V.view==='lv'){if(k==='Escape')openCal();return}
   if(V.view==='my'||V.view==='free')return;
   if(V.view!=='game'||!S)return;
-  if($('dlg').classList.contains('on')){if(k==='Escape')closeDlg();else if(k==='Enter'){e.preventDefault();confirmNew()}return}
   if(S.hl&&!S.done){if(k==='Escape'){closeTip();return}if(k==='ArrowRight'||k==='Enter'&&!e.target.closest('button')){e.preventDefault();tipGo(1);return}if(k==='ArrowLeft'){e.preventDefault();tipGo(-1);return}}
   if(e.target.closest&&e.target.closest('button')&&(k===' '||k==='Enter'))return;
   if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();undo();return}
@@ -690,6 +712,7 @@ setInterval(()=>{if(V.view==='game'&&S&&!S.done&&!S.paused&&!document.hidden){S.
 
 function start(data){
   games=(data&&data.games)||store.get(GKEY)||{};
+  for(const k in games)games[k]=compact(games[k]);
   const now=new Date();V.y=now.getFullYear();V.m=now.getMonth();V.sel=today();
   const v=data&&data.V;
   if(v&&v.view==='game'&&data.cur){V.y=v.y;V.m=v.m;openGame(data.cur.date,data.cur.lv)}
@@ -697,7 +720,118 @@ function start(data){
   else if(v&&v.view==='my'){V.y=v.y;V.m=v.m;openMy()}
   else if(v&&v.view==='lv'&&v.date){V.y=v.y;V.m=v.m;openLv(v.date)}
   else openCal();
+  syncSoon(0);
 }
+// 기기 연결: 같은 코드를 넣은 기기끼리 기록을 합친다 (Firebase Firestore, 문서 하나 = 코드 하나)
+// 문서 내용: {v:1, games, dev:{기기 id:{plays,fstat}}}. 코드(12자리)를 아는 기기만 읽고 쓸 수 있다 (Firestore 규칙)
+// 판은 다 푼 쪽 → 나중에 고친 쪽(mt)이 이긴다. 완료 수·자유 모드 기록은 기기별로 따로 두고 화면에서 더한다
+const FB='https://firestore.googleapis.com/v1/projects/naro-sudoku/databases/(default)/documents/sync/',FBK='AIzaSyCx204jTGQELq3xD8wLaHuLVAmzG57w7Zc';
+const CODE_CH='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const DEV=store.get(DKEY)||(()=>{const d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');store.set(DKEY,d);return d})();
+let sync=store.get(SKEY),syncing=false,syncAgain=false,syncT=0,syncUi={mode:'',msg:''};
+const fmtCode=c=>c.match(/.{4}/g).join('-');
+async function fbGet(code){
+  const r=await fetch(FB+code+'?key='+FBK);
+  if(r.status===404)return null;
+  if(!r.ok)throw Error('get '+r.status);
+  const j=await r.json();return {data:JSON.parse(j.fields.data.stringValue),ut:j.updateTime};
+}
+// ut 가 있으면 그 사이 아무도 안 바꿨을 때만, 없으면 새 문서일 때만 쓴다. 겹치면 false
+async function fbPut(code,data,ut){
+  const cond=ut?'currentDocument.updateTime='+encodeURIComponent(ut):'currentDocument.exists=false';
+  const r=await fetch(FB+code+'?key='+FBK+'&'+cond,{method:'PATCH',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(data)},updated:{integerValue:String(Date.now())}}})});
+  if(r.status===400||r.status===404||r.status===409||r.status===412)return false;
+  if(!r.ok)throw Error('put '+r.status);
+  return true;
+}
+const payload=()=>({v:1,games,dev:{...others,[DEV]:{plays,fstat}}});
+const pick=(a,b)=>!a?b:!b?a:a.done!==b.done?(a.done?a:b):(b.mt||0)>(a.mt||0)?b:a;
+function mergeIn(d){
+  let changed=false;
+  for(const k in d.games||{}){const w=pick(games[k],compact(d.games[k]));if(w!==games[k]){games[k]=w;changed=true}}
+  for(const id in d.dev||{})if(id!==DEV&&JSON.stringify(others[id])!==JSON.stringify(d.dev[id])){others[id]=d.dev[id];changed=true}
+  if(!changed)return false;
+  store.set(GKEY,games);store.set(OKEY,others);
+  // 열려 있는 판이 다른 기기에서 더 진행됐으면 그 판으로 바꿈
+  if(S&&games[S.key]&&(games[S.key].mt||0)>(S.mt||0)&&!busy){S=Object.assign({undo:[],noteMode:S.noteMode,sel:S.sel},full(games[S.key]));if(V.view==='game'){S.paused=S.paused&&!S.done;render()}}
+  return true;
+}
+function refreshViews(){
+  if(V.view==='cal'||V.view==='lv'){renderCal();if(V.view==='lv')renderLv()}
+  else if(V.view==='free')renderFree();
+  else if(V.view==='my'){renderHeat();renderRec()}
+  if(V.view!=='game')refreshNaro(V.tab);
+}
+// 판을 두는 중에는 20초에 한 번, 끝내거나 나갈 때·앱으로 돌아올 때는 바로
+function syncSoon(ms=20000){if(!sync)return;if(ms===0){clearTimeout(syncT);syncT=0;syncNow()}else if(!syncT)syncT=setTimeout(()=>{syncT=0;syncNow()},ms)}
+async function syncNow(){
+  if(!sync)return;if(syncing){syncAgain=true;return}
+  syncing=true;let changed=false;
+  try{
+    for(let i=0;i<4;i++){
+      const doc=await fbGet(sync.code);
+      if(doc&&mergeIn(doc.data))changed=true;
+      if(await fbPut(sync.code,payload(),doc&&doc.ut)){sync.at=Date.now();sync.off=false;break}
+    }
+  }catch(e){sync.off=true}
+  syncing=false;if(sync){store.set(SKEY,sync)}
+  if(changed)refreshViews();if(V.view==='my')renderSync();
+  if(syncAgain){syncAgain=false;syncSoon(1000)}
+}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+function renderSync(){
+  const b=$('syncBox'),u=syncUi;let h='<h3>기기 연결</h3>';
+  if(sync){
+    h+=`<p>다른 기기의 MY → 기기 연결 → 코드 입력에 아래 코드를 넣으면 기록이 하나로 합쳐져요.</p><b class="code">${fmtCode(sync.code)}</b>`
+      +`<small>${syncing?'동기화 중':sync.off?'인터넷에 연결되면 동기화해요':sync.at?'마지막 동기화 · '+ago(sync.at):'동기화 준비 중'}</small>`
+      +'<div class="row"><button class="sec" data-s="off">연결 끊기</button></div>';
+  }else if(u.mode==='in'){
+    h+='<p>다른 기기에 보이는 12자리 코드를 넣으세요.</p><input id="syncIn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX" aria-label="연결 코드">'
+      +(u.msg?`<p class="msg">${u.msg}</p>`:'')
+      +`<div class="row"><button class="sec" data-s="cancel">취소</button><button class="pri" data-s="join"${u.busy?' disabled':''}>${u.busy?'연결 중':'연결'}</button></div>`;
+  }else{
+    h+='<p>iPhone과 iPad처럼 여러 기기에서 하는 기록을 하나로 합쳐요. 한 기기에서 코드를 만들고, 다른 기기에서 그 코드를 넣으면 돼요.</p>'
+      +(u.msg?`<p class="msg">${u.msg}</p>`:'')
+      +`<div class="row"><button class="pri" data-s="new"${u.busy?' disabled':''}>${u.busy?'만드는 중':'코드 만들기'}</button><button class="sec" data-s="in">코드 입력</button></div>`;
+  }
+  const keep=$('syncIn')?.value;b.innerHTML=h;
+  const inp=$('syncIn');if(inp){if(keep)inp.value=keep;if(u.focus){inp.focus();u.focus=false}}
+}
+async function syncCreate(){
+  syncUi={mode:'',msg:'',busy:true};renderSync();
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>CODE_CH[x%CODE_CH.length]).join('');
+  persist();
+  try{if(!await fbPut(code,payload()))throw Error('exists');sync={code,at:Date.now()};store.set(SKEY,sync);syncUi={mode:'',msg:''}}
+  catch(e){syncUi={mode:'',msg:'인터넷 연결을 확인하고 다시 해 주세요.'}}
+  renderSync();
+}
+async function syncJoin(){
+  const code=($('syncIn').value||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(code.length!==12||[...code].some(c=>!CODE_CH.includes(c))){syncUi={mode:'in',msg:'코드는 숫자와 영문 12자리예요.',focus:true};renderSync();return}
+  syncUi={mode:'in',msg:'',busy:true};renderSync();
+  try{
+    const doc=await fbGet(code);
+    if(!doc){syncUi={mode:'in',msg:'이 코드를 찾을 수 없어요. 다시 확인해 주세요.',focus:true};renderSync();return}
+    persist();if(mergeIn(doc.data))refreshViews();
+    sync={code};store.set(SKEY,sync);syncUi={mode:'',msg:''};syncNow();
+  }catch(e){syncUi={mode:'in',msg:'인터넷 연결을 확인하고 다시 해 주세요.'}}
+  renderSync();
+}
+$('syncBox').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-s]');if(!b||b.disabled)return;const a=b.dataset.s;
+  if(a==='new')syncCreate();
+  else if(a==='in'){syncUi={mode:'in',msg:'',focus:true};renderSync()}
+  else if(a==='cancel'){syncUi={mode:'',msg:''};renderSync()}
+  else if(a==='join')syncJoin();
+  else if(a==='off')ask('이 기기의 연결을 끊을까요','기록은 이 기기에 그대로 남아요. 다른 기기와는 더 이상 합쳐지지 않아요.','연결 끊기',()=>{
+    const was=sync;sync=null;store.set(SKEY,null);renderSync();
+    toast('연결을 끊었습니다',()=>{sync=was;store.set(SKEY,sync);renderSync();syncNow()});
+  });
+});
+$('syncBox').addEventListener('keydown',e=>{if(e.target.id==='syncIn'&&e.key==='Enter'){e.preventDefault();syncJoin()}});
+document.addEventListener('visibilitychange',()=>syncSoon(0));
+addEventListener('online',()=>syncSoon(0));
 // 아래 메뉴 아이콘(사용자 디자인): 선택하면 색이 들고, 달력은 오늘 날짜·완료 표시, 블록은 톡 튀고, 나로는 눈을 굴립니다
 function setupNaroTabs(root,completed){
 // Naro 01++ · Eye paths in the original 256 × 256 SVG coordinates.
