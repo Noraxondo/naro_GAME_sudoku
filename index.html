@@ -95,13 +95,15 @@ h1{margin:0;font-size:22px;font-weight:700}
 .pn{margin:10px 0 0;text-align:center;font-size:13px;color:var(--t2);min-height:20px}
 .pn:empty{display:none}
 .sub{margin:0 0 16px;color:var(--t2);font-size:13px}
-.lvl{display:grid;gap:8px}
-.lvl button{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 10px 0 16px;border:1px solid var(--l1);border-radius:12px;background:var(--k3);box-shadow:0 1px 2px #0f0f0f14;font-size:15px;font-weight:600;text-align:left}
-.lvl button:hover{background:var(--b3)}
-.lvl small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;color:var(--t2)}
+.lvl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lvl button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 14px;border:1px solid var(--l1);border-radius:20px;background:var(--k3);box-shadow:0 1px 3px #0f0f0f14;font-size:17px;font-weight:700;color:var(--t1)}
+.lvl button:hover{background:var(--b2)}.lvl button:active{background:var(--b3)}
+.lvl img{width:100%;max-width:150px;height:auto;aspect-ratio:1;display:block}
+.lvl b{position:relative;z-index:0;font-weight:700;margin-top:-2px}
+.lvl b::after{content:"";position:absolute;z-index:-1;left:-4px;right:-4px;bottom:1px;height:5px;border-radius:3px;background:var(--y1)}
+.lvl small{display:flex;align-items:center;gap:5px;min-height:20px;margin-top:4px;font-size:13px;font-weight:400;color:var(--t2)}
 .lvl small.ok{color:var(--t1)}
-.lvl small.ok::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--y1)}
-.lvl svg{width:20px;height:20px;fill:var(--i1)}
+.lvl small.ok::before{content:"";width:7px;height:7px;border-radius:4px;background:var(--y1)}
 .stats{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--t2)}
 .tm{display:flex;align-items:center}
 #pause{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;margin-right:4px}
@@ -428,11 +430,13 @@ function renderHeat(){
   $('hmTitle').innerHTML=`최근 12개월<span><b>${days}</b>일 완료</span>`;
   heatCur=cur;requestAnimationFrame(heatScroll);
 }
+// 난이도 카드 그림 (움직이는 SVG, design/naro-*.svg)
+const LVART=['easy','normal','hard','expert'];
 function lvButtons(D,free){
   return LV.map((l,i)=>{const g=games[keyOf(D,i)];let st=status(D,i);if(free&&st===2)st=0;
     const f=free&&fstat[i];
     const txt=st===2?`완료 · ${fmt(g.time)}`:st===1?`진행 중 · ${fmt(g.time)}`:f?`${f.n}회 · 최고 ${fmt(f.best)}`:'';
-    return `<button data-l="${i}">${l.t}<small class="${st===2?'ok':''}">${txt}<svg viewBox="0 0 24 24"><path d="M8.59,16.59L10,18l6-6L10,6L8.59,7.41L13.17,12Z"/></svg></small></button>`}).join('');
+    return `<button data-l="${i}"><img src="icons/lv-${LVART[i]}.svg" alt="" width="150" height="150"><b>${l.t}</b><small class="${st===2?'ok':''}">${txt}</small></button>`}).join('');
 }
 function renderLv(){
   $('lvTitle').textContent=dayLabel(V.date);
