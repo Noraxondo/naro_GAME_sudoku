@@ -368,20 +368,23 @@ let heatCur=null;
 function heatScroll(){const hs=$('hs'),max=hs.scrollWidth-hs.clientWidth;hs.scrollLeft=heatCur!=null?Math.min(max,Math.max(0,heatCur*16-hs.clientWidth+48)):max}
 addEventListener('resize',heatScroll);addEventListener('pageshow',heatScroll);
 function renderHeat(){
-  const y=V.y,t=today(),jan1=new Date(y,0,1),start=new Date(y,0,1-jan1.getDay()),end=new Date(y,11,31);
-  let h='',col=0,days=0,lastM=-1,cur=null;
-  for(let d=new Date(start);d<=end||d.getDay()!==0;d.setDate(d.getDate()+1)){
-    if(d.getDay()===0){const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+6);const mm=m.getFullYear()===y?m.getMonth():-1;
-      h+=`<span class="ml">${mm>=0&&mm!==lastM&&new Date(y,mm,1)<=m?(lastM=mm,(mm+1)+'월'):''}</span>`;col++}
+  // 최근 12개월: 1년 전 다음 날부터 오늘까지. 열은 일요일에 시작하는 한 주
+  const t=today(),[ty,tm,td]=t.split('-').map(Number),first=new Date(ty-1,tm-1,td+1),start=new Date(first);start.setDate(first.getDate()-first.getDay());
+  const fs=ymd(first);
+  let h='',col=0,days=0,cur=null;
+  for(let d=new Date(start);ymd(d)<=t||d.getDay()!==0;d.setDate(d.getDate()+1)){
+    if(d.getDay()===0){let lab='';for(let k=0;k<7;k++){const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);if(m.getDate()===1&&ymd(m)>=fs&&ymd(m)<=t){lab=(m.getMonth()+1)+'월';break}}
+      if(col===0&&!lab&&first.getDate()<=7)lab=(first.getMonth()+1)+'월';
+      h+=`<span class="ml">${lab}</span>`;col++}
     const s=ymd(d);
-    if(d.getFullYear()!==y){h+='<i class="e"></i>';continue}
+    if(s<fs){h+='<i class="e"></i>';continue}
     if(s>t){h+='<i class="f"></i>';continue}
     const n=Math.max(plays[s]||0,LV.filter((_,i)=>status(s,i)===2).length),v=Math.min(n,5);if(n)days++;
     if(s===t)cur=col;
-    h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getMonth()+1}월 ${d.getDate()}일 · ${n}회"></i>`;
+    h+=`<i data-d="${s}" data-v="${v}" class="${s===t?'t':''}" title="${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 · ${n}회"></i>`;
   }
   $('hg').innerHTML=h;
-  $('hmTitle').innerHTML=`${y}년 기록<span><b>${days}</b>일 완료</span>`;
+  $('hmTitle').innerHTML=`최근 12개월<span><b>${days}</b>일 완료</span>`;
   heatCur=cur;requestAnimationFrame(heatScroll);
 }
 function renderLv(){
