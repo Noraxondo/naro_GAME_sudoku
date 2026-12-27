@@ -571,6 +571,9 @@ document.addEventListener('keydown',e=>{
   else if(k==='h'||k==='H')hint();
   else if(k==='p'||k==='P')togglePause();
 });
+// 앱을 떠나면(다른 앱, 홈 화면, 화면 잠금, 다른 탭) 게임을 일시정지하고 저장한다
+const away=()=>{if(V.view==='game'&&S&&!S.done&&!S.paused&&!busy){S.paused=true;S.hl=null;render();persist()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});addEventListener('pagehide',away);
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 setInterval(()=>{if(V.view==='game'&&S&&!S.done&&!S.paused&&!document.hidden){S.time++;$('time').textContent=fmt(S.time);if(S.time%5===0)persist()}},1000);
 
