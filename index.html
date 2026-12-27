@@ -606,15 +606,25 @@ function finish(){
   setTimeout(()=>{if(!ok())return;S.sel=-1;render();for(let i=0;i<81;i++){const c=cells[i];setTimeout(()=>{c.classList.remove('wave');void c.offsetWidth;c.classList.add('wave')},(row(i)+col(i))*45)}},350);
   setTimeout(()=>{if(ok()){busy=false;render()}},350+16*45+900);
 }
+// 진동: 안드로이드는 navigator.vibrate, iPhone(iOS 18 이상)은 숨긴 스위치를 눌러 탭틱을 냄. iPad·Mac 은 진동 장치가 없어 아무 일 없음
+const buzz=(()=>{
+  if(navigator.vibrate)return n=>navigator.vibrate(n===1?10:n===2?[12,60,12]:[12,50,12,50,24]);
+  if(!/iPhone/.test(navigator.userAgent))return ()=>{};
+  const l=document.createElement('label'),c=document.createElement('input');
+  c.type='checkbox';c.setAttribute('switch','');c.tabIndex=-1;l.setAttribute('aria-hidden','true');
+  l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+  l.appendChild(c);document.body.appendChild(l);
+  return n=>{for(let k=0;k<n;k++)setTimeout(()=>l.click(),k*90)};
+})();
 function input(d){
   const i=S.sel;if(busy||i<0||S.done||S.paused||S.puzzle[i])return;
-  if(S.noteMode){if(S.val[i])return;push();S.notes[i]^=1<<d}
+  if(S.noteMode){if(S.val[i])return;push();S.notes[i]^=1<<d;buzz(1)}
   else{
     if(S.val[i]===d)return;
     push();S.val[i]=d;S.notes[i]=0;
-    if(d!==S.solution[i])S.errs++;
+    if(d!==S.solution[i]){S.errs++;buzz(2)}
     else PEERS[i].forEach(j=>S.notes[j]&=~(1<<d));
-    if(solved()){win();busy=!RM.matches}
+    if(solved()){win();busy=!RM.matches;buzz(3)}else if(d===S.solution[i])buzz(1)
     render();if(S.done)finish();else clearFx(i);persist();return;
   }
   render();persist();
