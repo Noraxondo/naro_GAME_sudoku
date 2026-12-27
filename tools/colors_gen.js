@@ -23,7 +23,6 @@ const groups = [
     { id: 'B2', hex: '#F9F8F7', use: '기본 회색: 난이도 선택 바탕' },
     { id: 'B3', hex: '#EFEFEE', use: '마우스 올림' },
     { id: 'B4', hex: '#E6E5E4', use: '선택 / 누름 (B5 와 같은 색)' },
-    { id: 'B6', hex: '#F4F4F3', use: '앱 바탕: 매일 도전·자유 모드·MY 화면 뒤 (흰 카드가 떠 보이게)' },
   ]},
   { g: 'N', name: '숫자', items: [
     { id: 'N1', hex: '#2C2C2B', ref: 'T1', use: '문제에 주어진 숫자' },
